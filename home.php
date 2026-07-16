@@ -121,8 +121,8 @@ if(!isset($_SESSION['nickname'])){
 
 
 
-        <div class="department-card">
-
+        <div class="department-card"
+        onclick="location.href='department.php'">
 
             <div class="icon">
                 📡
@@ -335,7 +335,153 @@ TOP 10
 
 </section>
 
+<section class="job-section">
 
+
+    <div class="section-title">
+
+        <h2>
+            💼 추천 취업 분야
+        </h2>
+
+        <p>
+            나의 전공과 관심 분야에 맞는 진로를 찾아보세요.
+        </p>
+
+    </div>
+
+
+
+
+    <div class="job-grid">
+
+
+
+        <div class="job-card">
+
+
+            <div class="job-icon">
+                💰
+            </div>
+
+
+            <h3>
+                금융 IT
+            </h3>
+
+
+            <p>
+                금융 시스템 개발<br>
+                데이터 처리<br>
+                보안
+            </p>
+
+
+            <div class="company">
+                코스콤 · 한국거래소
+            </div>
+
+
+        </div>
+
+
+
+
+
+        <div class="job-card">
+
+
+            <div class="job-icon">
+                💻
+            </div>
+
+
+            <h3>
+                백엔드 개발
+            </h3>
+
+
+            <p>
+                Java<br>
+                Spring<br>
+                Database
+            </p>
+
+
+            <div class="company">
+                SI · IT 기업
+            </div>
+
+
+        </div>
+
+
+
+
+
+        <div class="job-card">
+
+
+            <div class="job-icon">
+                ☁
+            </div>
+
+
+            <h3>
+                클라우드
+            </h3>
+
+
+            <p>
+                Linux<br>
+                AWS<br>
+                서버 운영
+            </p>
+
+
+            <div class="company">
+                Cloud Engineer
+            </div>
+
+
+        </div>
+
+
+
+
+
+        <div class="job-card">
+
+
+            <div class="job-icon">
+                🔐
+            </div>
+
+
+            <h3>
+                정보보안
+            </h3>
+
+
+            <p>
+                네트워크 보안<br>
+                취약점 분석<br>
+                관제
+            </p>
+
+
+            <div class="company">
+                Security Engineer
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</section>
 
 
 
