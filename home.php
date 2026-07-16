@@ -20,7 +20,10 @@ if(!isset($_SESSION['nickname'])){
 <title>CertHub</title>
 
 <link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="js/main.js" defer></script>
 
 </head>
@@ -29,100 +32,71 @@ if(!isset($_SESSION['nickname'])){
 <body>
 
 
-<header>
 
-
-<div class="logo">
-CertHub
-</div>
-
-
-
-<nav>
-
-<a href="home.php">홈</a>
-
-<a href="quiz.php">문제풀기</a>
-
-<a href="ranking.php">랭킹</a>
-
-<a href="#">오답노트</a>
-
-<a href="#">마이페이지</a>
-
-<a href="logout.php">로그아웃</a>
-
-</nav>
-
-
-</header>
-
+<?php include "includes/header.php"; ?>
 
 
 
 
 <section class="hero">
 
+    <div class="hero-left">
 
-<div class="hero-text">
+        <span class="badge">
+            🚀 인천전자마이스터고 학생들을 위한 플랫폼
+        </span>
 
+        <h1>
+            자격증부터 취업까지,<br>
+            한 곳에서 준비하세요.
+        </h1>
 
-<h1>
+        <p>
+            학과별 추천 자격증,
+            CBT 문제풀이,
+            취업 정보,
+            기업 정보를 제공합니다.
+        </p>
 
-자격증 공부,<br>
+        <div class="hero-buttons">
 
-기록하며 성장하세요 🚀
+            <button onclick="location.href='quiz.php'">
+                📝 오늘의 문제
+            </button>
 
-</h1>
+            <button class="white-btn">
+                💼 취업 정보
+            </button>
 
+        </div>
 
-<p>
+    </div>
 
-문제 풀이부터 포인트,
-랭킹까지<br>
+    <div class="hero-right">
 
-CertHub에서 관리하세요.
+        <div class="floating-card card1">
+            💻 SQLD
+        </div>
 
-</p>
+        <div class="floating-card card2">
+            🌐 Network
+        </div>
 
+        <div class="floating-card card3">
+            ☁ Linux
+        </div>
 
+        <div class="main-circle">
 
-<button onclick="location.href='quiz.php'">
+            <h2>📚</h2>
 
-오늘 문제 풀기 →
+            <h3>CertHub</h3>
 
-</button>
+            <p>오늘도 성장중</p>
 
+        </div>
 
-</div>
-
-
-
-
-
-<div class="hero-card">
-
-
-<h2>
-Lv.1
-</h2>
-
-
-<p>
-나의 학습 성장
-</p>
-
-
-
-<div class="mini">
-
-🔥 연속 학습 1일
-
-</div>
-
-
-</div>
-
+    </div>
 
 </section>
 
@@ -380,14 +354,7 @@ SQLD
 
 
 
-<footer>
-
-<p>
-© CertHub
-</p>
-
-
-</footer>
+<?php include "includes/footer.php"; ?>
 
 <!-- 스크롤 이동 버튼 -->
 
