@@ -100,8 +100,142 @@ if(!isset($_SESSION['nickname'])){
 
 </section>
 
+<section class="department">
 
 
+    <div class="section-title">
+
+        <h2>
+            🎓 학과별 추천 로드맵
+        </h2>
+
+        <p>
+            나에게 맞는 자격증과 취업 분야를 확인하세요.
+        </p>
+
+    </div>
+
+
+
+    <div class="department-grid">
+
+
+
+        <div class="department-card">
+
+
+            <div class="icon">
+                📡
+            </div>
+
+
+            <h3>
+                정보통신과
+            </h3>
+
+
+            <p>
+                네트워크 · 서버 · 금융IT
+            </p>
+
+
+            <span>
+                추천 자격증 →
+            </span>
+
+
+        </div>
+
+
+
+
+        <div class="department-card">
+
+
+            <div class="icon">
+                ⚡
+            </div>
+
+
+            <h3>
+                전자제어과
+            </h3>
+
+
+            <p>
+                임베디드 · 반도체 · 제어
+            </p>
+
+
+            <span>
+                추천 자격증 →
+            </span>
+
+
+        </div>
+
+
+
+
+        <div class="department-card">
+
+
+            <div class="icon">
+                🤖
+            </div>
+
+
+            <h3>
+                인공지능전자과
+            </h3>
+
+
+            <p>
+                AI · 데이터 · 개발
+            </p>
+
+
+            <span>
+                추천 자격증 →
+            </span>
+
+
+        </div>
+
+
+
+
+        <div class="department-card">
+
+
+            <div class="icon">
+                🔌
+            </div>
+
+
+            <h3>
+                전자회로과
+            </h3>
+
+
+            <p>
+                회로 · 전자 · 임베디드
+            </p>
+
+
+            <span>
+                추천 자격증 →
+            </span>
+
+
+        </div>
+
+
+
+    </div>
+
+
+</section>
 
 
 
@@ -109,14 +243,18 @@ if(!isset($_SESSION['nickname'])){
 <section class="dashboard">
 
 
-<div class="card">
+<div class="stat-card">
+
+<div class="stat-icon">
+⭐
+</div>
 
 <h3>
-⭐ Point
+Point
 </h3>
 
 <strong>
-<?php echo $_SESSION['point'] ?? 0; ?>P
+<?= $_SESSION['point'] ?? 0 ?>P
 </strong>
 
 <p>
@@ -127,49 +265,72 @@ if(!isset($_SESSION['nickname'])){
 
 
 
+<div class="stat-card">
 
-<div class="card">
+<div class="stat-icon">
+🔥
+</div>
 
 <h3>
-🔥 Level
+Level
 </h3>
-
 
 <strong>
 Lv.1
 </strong>
 
-
 <p>
 성장중
 </p>
-
 
 </div>
 
 
 
 
+<div class="stat-card">
 
-<div class="card">
+<div class="stat-icon">
+🏆
+</div>
 
 <h3>
-🏆 Ranking
+Ranking
 </h3>
-
 
 <strong>
 TOP 10
 </strong>
 
-
 <p>
 나의 위치
 </p>
 
-
 </div>
 
+
+
+
+
+<div class="stat-card">
+
+<div class="stat-icon">
+📚
+</div>
+
+<h3>
+오늘 학습
+</h3>
+
+<strong>
+12문제
+</strong>
+
+<p>
+풀이 완료
+</p>
+
+</div>
 
 
 </section>
