@@ -1,57 +1,166 @@
 <?php
 
 session_start();
+
 include "db.php";
 
-if (!isset($_SESSION['user_id'])) {
+
+if(!isset($_SESSION['user_id'])){
+
     header("Location: login.php");
     exit;
+
 }
 
-if (!isset($_SESSION['exam_ids'])) {
+
+if(!isset($_SESSION['exam_ids'])){
+
     header("Location: exam.php");
     exit;
+
 }
+
+
+
+$total = count($_SESSION['exam_ids']);
 
 $current = $_SESSION['exam_current'];
 
-$questionId = $_SESSION['exam_ids'][$current];
 
-$sql = "SELECT * FROM questions WHERE id=?";
 
-$stmt = mysqli_prepare($conn,$sql);
-mysqli_stmt_bind_param($stmt,"i",$questionId);
-mysqli_stmt_execute($stmt);
+// 문제 번호 이동
+if(isset($_GET['q'])){
 
-$result = mysqli_stmt_get_result($stmt);
+    $move = (int)$_GET['q'];
 
-$question = mysqli_fetch_assoc($result);
-// --------------------
-// 답 저장 + 다음 문제
-// --------------------
+    if($move >=0 && $move < $total){
 
-if ($_SERVER['REQUEST_METHOD'] == "POST") {
+        $_SESSION['exam_current']=$move;
 
-    $selected = (int)$_POST['answer'];
+    }
 
-    $_SESSION['exam_answers'][$questionId] = $selected;
+    header("Location: exam_play.php");
+    exit;
 
-    if ($_SESSION['exam_current'] < count($_SESSION['exam_ids']) - 1) {
+}
 
-        $_SESSION['exam_current']++;
+
+
+// 답 저장
+if($_SERVER['REQUEST_METHOD']=="POST"){
+
+
+    $qid = $_SESSION['exam_ids'][$current];
+
+
+    if(isset($_POST['answer'])){
+
+        $_SESSION['exam_answers'][$qid]
+        =
+        (int)$_POST['answer'];
+
+    }
+
+
+
+    // 이전
+    if(isset($_POST['prev'])){
+
+
+        if($_SESSION['exam_current']>0){
+
+            $_SESSION['exam_current']--;
+
+        }
+
 
         header("Location: exam_play.php");
         exit;
 
-    } else {
+    }
 
-        header("Location: exam_submit.php");
+
+
+    // 다음
+
+    if(isset($_POST['next'])){
+
+
+        if($_SESSION['exam_current'] < $total-1){
+
+            $_SESSION['exam_current']++;
+
+        }
+        else{
+
+            header("Location: exam_submit.php");
+            exit;
+
+        }
+
+
+        header("Location: exam_play.php");
         exit;
+
 
     }
 
+
+
 }
+
+
+
+// 현재 문제 가져오기
+
+$current=$_SESSION['exam_current'];
+
+$questionId=$_SESSION['exam_ids'][$current];
+
+
+
+$sql="
+
+SELECT questions.*,
+certificates.name AS certificate_name
+
+FROM questions
+
+JOIN certificates
+
+ON questions.certificate_id=certificates.id
+
+WHERE questions.id=?
+
+";
+
+
+
+$stmt=mysqli_prepare($conn,$sql);
+
+mysqli_stmt_bind_param(
+    $stmt,
+    "i",
+    $questionId
+);
+
+
+mysqli_stmt_execute($stmt);
+
+
+$result=mysqli_stmt_get_result($stmt);
+
+
+$question=mysqli_fetch_assoc($result);
+
+
+
+$selected = 
+$_SESSION['exam_answers'][$questionId] ?? 0;
+
+
 ?>
+
 <!DOCTYPE html>
 <html lang="ko">
 
@@ -59,213 +168,363 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
 <meta charset="UTF-8">
 
-<title>CBT 시험</title>
+<title>CBT 시험 | CertHub</title>
 
 <link rel="stylesheet" href="css/style.css">
+
 <link rel="stylesheet" href="css/exam.css">
 
 </head>
 
+
 <body>
+
 
 <?php include "includes/header.php"; ?>
 
-<div class="exam-wrapper">
 
-    <!-- 왼쪽 -->
-    <div class="exam-main">
+<div class="cbt-container">
 
-        <div class="exam-top">
+
+    <!-- 왼쪽 시험 영역 -->
+
+    <div class="cbt-main">
+
+
+        <div class="cbt-header">
+
 
             <div>
 
-                <span class="badge">
+                <span class="cbt-badge">
+
                     <?= htmlspecialchars($question['certificate_name']) ?>
+
                 </span>
+
 
                 <h1>
                     CBT 시험
                 </h1>
 
+
             </div>
+
 
             <div class="timer">
 
-                ⏱ 준비중
+                ⏱
+                <?= floor((time()-$_SESSION['exam_start'])/60) ?>분
 
             </div>
 
+
         </div>
 
-        <div class="progress-area">
 
-            <div class="progress-text">
+
+
+        <!-- 진행률 -->
+
+        <div class="progress-box">
+
+
+            <div>
 
                 문제
 
-                <?= $_SESSION['exam_current']+1 ?>
+                <?= $current+1 ?>
 
                 /
 
-                <?= count($_SESSION['exam_ids']) ?>
+                <?= $total ?>
 
             </div>
+
+
 
             <div class="progress">
 
-                <div
-                    class="progress-bar"
-                    style="width: <?= (($_SESSION['exam_current']+1) / count($_SESSION['exam_ids'])) * 100 ?>%;">
-                </div>
+                <div class="progress-bar" style="width: <?= (($current + 1) / $total) * 100 ?>%;"></div>
 
             </div>
 
+
         </div>
 
-        <div class="question-card">
+
+
+
+
+        <!-- 문제 -->
+
+        <div class="question-box">
+
 
             <h2>
 
-                <?= htmlspecialchars($question['question']) ?>
+            <?= htmlspecialchars($question['question']) ?>
 
             </h2>
 
+
         </div>
+
+
+
+
+
+        <!-- 보기 -->
 
         <form method="post">
 
-            <div class="choices">
 
-                <label class="choice">
+        <div class="choices">
 
-                    <input type="radio"
-                    name="answer"
-                    value="1"
-                    required>
 
-                    <span>
 
-                        <?= htmlspecialchars($question['choice1']) ?>
+            <label class="choice">
 
-                    </span>
 
-                </label>
+            <input
+            type="radio"
+            name="answer"
+            value="1"
 
-                <label class="choice">
+            <?= $selected==1 ? "checked":"" ?>
 
-                    <input type="radio"
-                    name="answer"
-                    value="2">
+            >
 
-                    <span>
 
-                        <?= htmlspecialchars($question['choice2']) ?>
+            <span>
 
-                    </span>
+            ① <?= htmlspecialchars($question['choice1']) ?>
 
-                </label>
+            </span>
 
-                <label class="choice">
 
-                    <input type="radio"
-                    name="answer"
-                    value="3">
+            </label>
 
-                    <span>
 
-                        <?= htmlspecialchars($question['choice3']) ?>
 
-                    </span>
 
-                </label>
+            <label class="choice">
 
-                <label class="choice">
 
-                    <input type="radio"
-                    name="answer"
-                    value="4">
+            <input
+            type="radio"
+            name="answer"
+            value="2"
 
-                    <span>
+            <?= $selected==2 ? "checked":"" ?>
 
-                        <?= htmlspecialchars($question['choice4']) ?>
+            >
 
-                    </span>
 
-                </label>
+            <span>
 
-            </div>
+            ② <?= htmlspecialchars($question['choice2']) ?>
 
-            <div class="exam-bottom">
+            </span>
 
-                <button type="submit">
 
-                    <?= ($_SESSION['exam_current']==count($_SESSION['exam_ids'])-1)
+            </label>
 
-                    ? "시험 제출"
 
-                    : "다음 문제 →" ?>
 
-                </button>
 
-            </div>
+            <label class="choice">
+
+
+            <input
+            type="radio"
+            name="answer"
+            value="3"
+
+            <?= $selected==3 ? "checked":"" ?>
+
+            >
+
+
+            <span>
+
+            ③ <?= htmlspecialchars($question['choice3']) ?>
+
+            </span>
+
+
+            </label>
+
+
+
+
+
+            <label class="choice">
+
+
+            <input
+            type="radio"
+            name="answer"
+            value="4"
+
+            <?= $selected==4 ? "checked":"" ?>
+
+            >
+
+
+            <span>
+
+            ④ <?= htmlspecialchars($question['choice4']) ?>
+
+            </span>
+
+
+            </label>
+
+
+
+        </div>
+
+
+
+
+
+        <!-- 버튼 -->
+
+
+        <div class="cbt-buttons">
+
+
+            <?php if($current>0){ ?>
+
+            <button
+            class="prev"
+            name="prev">
+
+                ← 이전
+
+            </button>
+
+
+            <?php } ?>
+
+
+
+
+            <button
+            class="next"
+            name="next">
+
+
+                <?=
+
+                ($current==$total-1)
+
+                ?
+
+                "시험 제출"
+
+                :
+
+                "다음 문제 →"
+
+                ?>
+
+
+            </button>
+
+
+        </div>
+
+
 
         </form>
 
+
     </div>
 
-    <!-- 오른쪽 -->
 
-    <div class="exam-side">
+
+
+
+
+    <!-- 오른쪽 문제 번호 -->
+
+    <div class="question-nav">
+
 
         <h3>
 
-            문제 번호
+        문제 번호
 
         </h3>
 
+
+
         <div class="number-grid">
 
-<?php
 
-$total = count($_SESSION['exam_ids']);
+        <?php for($i=0;$i<$total;$i++){ ?>
 
-$current = $_SESSION['exam_current'];
 
-for($i=0;$i<$total;$i++){
+            <?php
 
-    $class = "number-box";
+            $class="number";
 
-    if($i == $current){
 
-        $class .= " current";
+            if($i==$current){
 
-    }
+                $class.=" active";
 
-    if(isset($_SESSION['exam_answers'])){
+            }
 
-        $qid = $_SESSION['exam_ids'][$i];
 
-        if(isset($_SESSION['exam_answers'][$qid])){
+            $qid=$_SESSION['exam_ids'][$i];
 
-            $class .= " solved";
 
-        }
+            if(isset($_SESSION['exam_answers'][$qid])){
 
-    }
+                $class.=" solved";
 
-    echo "<div class='$class'>".($i+1)."</div>";
+            }
 
-}
 
-?>
+            ?>
 
-</div>
+
+
+            <a
+
+            href="exam_play.php?q=<?= $i ?>"
+
+            class="<?= $class ?>">
+
+
+                <?= $i+1 ?>
+
+
+            </a>
+
+
+
+        <?php } ?>
+
+
+
+        </div>
+
+
 
     </div>
 
+
+
 </div>
 
+
+
 <?php include "includes/footer.php"; ?>
+
 
 </body>
 

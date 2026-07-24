@@ -1,56 +1,57 @@
 /* =========================
-   CBT Layout
+   CertHub CBT V2 Design
 ========================= */
 
+
 body{
-    background:#f5f7fb;
+
+    background:#f8fafc;
+
 }
 
-.exam-wrapper{
 
-    max-width:1400px;
-    margin:40px auto;
+/* 전체 */
+
+.cbt-container{
+
+    max-width:1200px;
+
+    margin:50px auto;
 
     display:grid;
-    grid-template-columns:3fr 1fr;
+
+    grid-template-columns: 1fr 300px;
 
     gap:30px;
-
-    align-items:start;
 
     padding:0 20px;
 
 }
 
-.exam-main{
 
-    background:#fff;
 
-    border-radius:24px;
+/* 왼쪽 */
 
-    padding:40px;
+.cbt-main{
 
-    box-shadow:0 10px 35px rgba(0,0,0,.06);
-
-}
-
-.exam-side{
-
-    background:#fff;
+    background:white;
 
     border-radius:24px;
 
-    padding:30px;
+    padding:35px;
 
-    box-shadow:0 10px 35px rgba(0,0,0,.06);
+    box-shadow:
 
-    position:sticky;
-
-    top:30px;
+    0 10px 30px rgba(0,0,0,.08);
 
 }
 
-.exam-top{
+
+
+
+/* 상단 */
+
+.cbt-header{
 
     display:flex;
 
@@ -58,59 +59,71 @@ body{
 
     align-items:center;
 
-    margin-bottom:35px;
+    margin-bottom:30px;
 
 }
 
-.badge{
 
-    display:inline-block;
+
+.cbt-header h1{
+
+    margin-top:12px;
+
+    font-size:32px;
+
+    font-weight:800;
+
+}
+
+
+
+.cbt-badge{
 
     background:#2563eb;
 
-    color:#fff;
+    color:white;
 
-    padding:8px 18px;
+    padding:8px 16px;
 
-    border-radius:50px;
+    border-radius:30px;
 
     font-size:14px;
 
-    font-weight:bold;
-
-    margin-bottom:12px;
+    font-weight:700;
 
 }
 
-.exam-top h1{
 
-    font-size:36px;
 
-    margin:0;
-
-    color:#111827;
-
-}
 
 .timer{
 
-    font-size:20px;
-
-    font-weight:bold;
+    background:#eff6ff;
 
     color:#2563eb;
 
-}
+    padding:15px 20px;
 
-.progress-text{
+    border-radius:16px;
 
-    font-size:16px;
-
-    font-weight:bold;
-
-    margin-bottom:10px;
+    font-weight:700;
 
 }
+
+
+
+
+
+/* 진행률 */
+
+
+.progress-box{
+
+    margin-bottom:30px;
+
+}
+
+
 
 .progress{
 
@@ -118,51 +131,63 @@ body{
 
     background:#e5e7eb;
 
-    border-radius:999px;
+    border-radius:20px;
 
     overflow:hidden;
 
-    margin-bottom:40px;
+    margin-top:12px;
 
 }
+
+
 
 .progress-bar{
 
     height:100%;
 
-    background:linear-gradient(90deg,#2563eb,#60a5fa);
+    background:#2563eb;
 
-    border-radius:999px;
+    border-radius:20px;
 
     transition:.3s;
 
 }
 
-.question-card{
+
+
+
+
+/* 문제 */
+
+
+.question-box{
 
     background:#f8fafc;
 
-    border:1px solid #e5e7eb;
+    padding:35px;
 
     border-radius:20px;
 
-    padding:35px;
-
-    margin-bottom:35px;
+    margin-bottom:30px;
 
 }
 
-.question-card h2{
 
-    font-size:28px;
+
+.question-box h2{
 
     line-height:1.6;
 
-    margin:0;
-
-    color:#111827;
+    font-size:22px;
 
 }
+
+
+
+
+
+/* 보기 */
+
 
 .choices{
 
@@ -170,9 +195,11 @@ body{
 
     flex-direction:column;
 
-    gap:18px;
+    gap:15px;
 
 }
+
+
 
 .choice{
 
@@ -180,69 +207,13 @@ body{
 
     align-items:center;
 
-    gap:20px;
+    gap:15px;
 
-    background:#fff;
+    padding:20px;
 
-    border:2px solid #e5e7eb;
+    border:1px solid #e5e7eb;
 
     border-radius:18px;
-
-    padding:22px;
-
-    cursor:pointer;
-
-    transition:.25s;
-
-}
-
-.choice:hover{
-
-    border-color:#2563eb;
-
-    background:#eff6ff;
-
-    transform:translateY(-2px);
-
-}
-
-.choice input{
-
-    transform:scale(1.4);
-
-}
-
-.choice span{
-
-    font-size:18px;
-
-    color:#111827;
-
-}
-
-.exam-bottom{
-
-    margin-top:40px;
-
-    text-align:right;
-
-}
-
-.exam-bottom button{
-
-    background:#2563eb;
-
-    color:white;
-
-    border:none;
-
-    border-radius:14px;
-
-    padding:16px 42px;
-
-    font-size:17px;
-
-    font-weight:bold;
 
     cursor:pointer;
 
@@ -250,37 +221,132 @@ body{
 
 }
 
-.exam-bottom button:hover{
 
-    transform:translateY(-2px);
 
-    box-shadow:0 10px 20px rgba(37,99,235,.25);
+.choice:hover{
+
+    background:#eff6ff;
+
+    border-color:#2563eb;
 
 }
 
-.exam-side h3{
 
-    margin-top:0;
+
+.choice input{
+
+    width:20px;
+
+    height:20px;
+
+}
+
+
+
+
+
+/* 버튼 */
+
+
+.cbt-buttons{
+
+    margin-top:35px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+}
+
+
+
+.cbt-buttons button{
+
+    border:none;
+
+    padding:15px 30px;
+
+    border-radius:15px;
+
+    font-size:16px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+}
+
+
+
+.prev{
+
+    background:#f1f5f9;
+
+    color:#475569;
+
+}
+
+
+
+.next{
+
+    background:#2563eb;
+
+    color:white;
+
+}
+
+
+
+
+
+/* 오른쪽 번호 */
+
+
+.question-nav{
+
+    background:white;
+
+    padding:25px;
+
+    border-radius:24px;
+
+    height:fit-content;
+
+    box-shadow:
+
+    0 10px 30px rgba(0,0,0,.08);
+
+}
+
+
+
+.question-nav h3{
 
     margin-bottom:20px;
 
-    font-size:22px;
-
 }
+
+
 
 .number-grid{
 
     display:grid;
 
-    grid-template-columns:repeat(5,1fr);
+    grid-template-columns:
+
+    repeat(5,1fr);
 
     gap:12px;
 
 }
 
-.number-box{
 
-    height:48px;
+
+
+.number{
+
+    aspect-ratio:1;
 
     display:flex;
 
@@ -288,49 +354,70 @@ body{
 
     justify-content:center;
 
-    background:#f3f4f6;
+    text-decoration:none;
 
     border-radius:12px;
 
-    font-weight:bold;
+    background:#f1f5f9;
 
-    transition:.2s;
+    color:#475569;
+
+    font-weight:700;
 
 }
 
-.number-box:hover{
+
+
+.number:hover{
+
+    background:#dbeafe;
+
+}
+
+
+
+
+/* 현재 문제 */
+
+.number.active{
 
     background:#2563eb;
 
-    color:#fff;
-
-    cursor:pointer;
-
-}
-.number-box{
-
-    background:#f3f4f6;
-
-    color:#555;
+    color:white;
 
 }
 
-.number-box.current{
 
-    background:#facc15;
 
-    color:#111827;
 
-    font-weight:bold;
+/* 푼 문제 */
 
-    transform:scale(1.08);
+.number.solved{
+
+    background:#dcfce7;
+
+    color:#15803d;
 
 }
 
-.number-box.solved{
 
-    background:#2563eb;
 
-    color:#fff;
+
+@media(max-width:900px){
+
+
+    .cbt-container{
+
+        grid-template-columns:1fr;
+
+    }
+
+
+    .question-nav{
+
+        order:-1;
+
+    }
+
 
 }

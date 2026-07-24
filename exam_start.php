@@ -14,7 +14,13 @@ if (!isset($_POST['certificate_id'])) {
 }
 
 $certificate_id = (int)$_POST['certificate_id'];
-
+// 이전 시험 세션 삭제
+unset($_SESSION['exam_questions']);
+unset($_SESSION['exam_index']);
+unset($_SESSION['exam_ids']);
+unset($_SESSION['exam_current']);
+unset($_SESSION['exam_answers']);
+unset($_SESSION['exam_start']);
 // 랜덤 문제 ID만 가져오기
 $sql = "
 SELECT id
