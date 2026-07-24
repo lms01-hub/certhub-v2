@@ -1561,3 +1561,712 @@ font-weight:bold;
 color:#111827;
 
 }
+
+/* ===========================
+        QUIZ PAGE
+=========================== */
+
+.quiz-container{
+    max-width:900px;
+    margin:50px auto;
+    padding:20px;
+}
+
+.quiz-top{
+    background:#fff;
+    border-radius:20px;
+    padding:35px;
+    box-shadow:0 15px 35px rgba(0,0,0,.08);
+    margin-bottom:30px;
+}
+
+.quiz-top h1{
+    font-size:38px;
+    margin-bottom:10px;
+}
+
+.welcome{
+    color:#666;
+    margin-bottom:30px;
+    font-size:18px;
+}
+
+.quiz-dashboard{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.quiz-stat{
+    background:#f8fafc;
+    border-radius:15px;
+    padding:25px;
+    text-align:center;
+    transition:.3s;
+}
+
+.quiz-stat:hover{
+    transform:translateY(-5px);
+    box-shadow:0 10px 25px rgba(37,99,235,.15);
+}
+
+.quiz-stat span{
+    font-size:35px;
+}
+
+.quiz-stat h3{
+    margin:10px 0;
+    color:#2563EB;
+    font-size:28px;
+}
+
+.quiz-stat p{
+    color:#666;
+}
+
+/* Progress */
+
+.progress-box{
+    margin-top:20px;
+}
+
+.progress-text{
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.progress{
+    width:100%;
+    height:16px;
+    background:#e5e7eb;
+    border-radius:30px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    height:100%;
+    background:#2563EB;
+    border-radius:30px;
+    transition:.5s;
+}
+
+/* 문제 카드 */
+
+.quiz-card{
+
+    background:#fff;
+    padding:40px;
+    border-radius:20px;
+    box-shadow:0 15px 35px rgba(0,0,0,.08);
+
+}
+
+.certificate-badge{
+
+    display:inline-block;
+    background:#2563EB;
+    color:white;
+    padding:8px 18px;
+    border-radius:30px;
+    margin-bottom:25px;
+    font-weight:bold;
+
+}
+
+.question-title{
+
+    margin-bottom:35px;
+    line-height:1.7;
+    font-size:28px;
+
+}
+
+/* 보기 */
+
+.option-card{
+
+    display:block;
+    border:2px solid #ddd;
+    border-radius:15px;
+    padding:18px;
+    margin-bottom:18px;
+    cursor:pointer;
+    transition:.25s;
+    font-size:18px;
+
+}
+
+.option-card:hover{
+
+    border-color:#2563EB;
+    background:#eff6ff;
+
+}
+
+.option-card input{
+
+    margin-right:12px;
+    transform:scale(1.3);
+
+}
+
+/* 버튼 */
+
+.submit-btn,
+.next-btn{
+
+    width:100%;
+    margin-top:25px;
+    padding:18px;
+
+    border:none;
+    border-radius:15px;
+
+    background:#2563EB;
+    color:white;
+
+    font-size:18px;
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+
+.submit-btn:hover,
+.next-btn:hover{
+
+    background:#1d4ed8;
+    transform:translateY(-2px);
+
+}
+
+/* 결과 */
+
+.result-card{
+
+    background:#fff;
+    border-radius:20px;
+    padding:40px;
+    box-shadow:0 15px 35px rgba(0,0,0,.08);
+
+}
+
+.result-card h2{
+
+    font-size:34px;
+    margin-bottom:20px;
+
+}
+
+.point-box{
+
+    background:#f3f4f6;
+    padding:18px;
+    border-radius:12px;
+    margin:20px 0;
+    font-size:20px;
+
+}
+
+.explanation{
+
+    margin-top:20px;
+    line-height:1.9;
+    font-size:18px;
+
+}
+
+/* 반응형 */
+
+@media(max-width:768px){
+
+.quiz-dashboard{
+
+grid-template-columns:1fr;
+
+}
+
+.question-title{
+
+font-size:22px;
+
+}
+
+.quiz-top,
+.quiz-card,
+.result-card{
+
+padding:25px;
+
+}
+
+}
+
+/* ==========================
+        EXAM PAGE
+========================== */
+
+
+.exam-container{
+
+    max-width:1200px;
+    margin:60px auto;
+    padding:20px;
+
+}
+
+
+.exam-hero{
+
+    text-align:center;
+    margin-bottom:60px;
+
+}
+
+
+.exam-hero h1{
+
+    font-size:48px;
+    font-weight:800;
+    color:#111827;
+
+}
+
+
+.exam-hero p{
+
+    margin-top:15px;
+    color:#6B7280;
+    font-size:20px;
+
+}
+
+
+
+.exam-grid{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(320px,1fr));
+
+    gap:30px;
+
+}
+
+
+
+.exam-card{
+
+    background:white;
+
+    padding:35px;
+
+    border-radius:28px;
+
+    box-shadow:
+    0 15px 40px rgba(0,0,0,.08);
+
+    transition:.3s;
+
+    position:relative;
+
+}
+
+
+
+.exam-card:hover{
+
+    transform:translateY(-8px);
+
+    box-shadow:
+    0 25px 50px rgba(37,99,235,.18);
+
+}
+
+
+
+.exam-icon{
+
+    font-size:45px;
+
+    background:#EFF6FF;
+
+    width:80px;
+
+    height:80px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border-radius:24px;
+
+    margin-bottom:25px;
+
+}
+
+
+
+.exam-card h2{
+
+    font-size:28px;
+
+    margin-bottom:15px;
+
+}
+
+
+
+.exam-info{
+
+    display:flex;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+    margin:25px 0;
+
+}
+
+
+
+.exam-badge{
+
+    background:#F3F4F6;
+
+    padding:8px 14px;
+
+    border-radius:20px;
+
+    font-size:14px;
+
+}
+
+
+
+.exam-start-btn{
+
+    width:100%;
+
+    padding:16px;
+
+    border:none;
+
+    border-radius:16px;
+
+    background:#2563EB;
+
+    color:white;
+
+    font-size:18px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+
+
+.exam-start-btn:hover{
+
+    background:#1D4ED8;
+
+}
+
+/* Exam Hero 추가 */
+
+.exam-badge-main{
+
+    display:inline-block;
+
+    background:#EFF6FF;
+
+    color:#2563EB;
+
+    padding:10px 20px;
+
+    border-radius:30px;
+
+    font-weight:700;
+
+    margin-bottom:25px;
+
+}
+
+
+.exam-hero h1{
+
+    line-height:1.25;
+
+}
+
+
+.exam-description{
+
+    color:#6B7280;
+
+    line-height:1.7;
+
+    min-height:55px;
+
+}
+
+
+.exam-section{
+
+    margin-top:50px;
+
+}
+
+
+.section-header{
+
+    margin-bottom:30px;
+
+}
+
+
+.section-header h2{
+
+    font-size:32px;
+
+}
+
+
+.section-header p{
+
+    color:#6B7280;
+
+}
+
+
+.exam-footer{
+
+    margin-top:30px;
+
+}
+
+.exam-container{
+
+max-width:900px;
+
+margin:50px auto;
+
+background:#fff;
+
+padding:40px;
+
+border-radius:20px;
+
+box-shadow:0 10px 30px rgba(0,0,0,.08);
+
+}
+
+.exam-container h3{
+
+margin:30px 0;
+
+font-size:24px;
+
+line-height:1.7;
+
+}
+
+.exam-container label{
+
+display:block;
+
+padding:18px;
+
+border:1px solid #ddd;
+
+border-radius:12px;
+
+margin-bottom:15px;
+
+cursor:pointer;
+
+transition:.2s;
+
+}
+
+.exam-container label:hover{
+
+border-color:#2563eb;
+
+background:#eff6ff;
+
+}
+
+/* =========================
+   CBT 결과 화면
+========================= */
+
+.exam-result{
+
+max-width:700px;
+margin:70px auto;
+padding:50px;
+background:#fff;
+
+border-radius:28px;
+
+box-shadow:
+0 15px 40px rgba(0,0,0,.08);
+
+text-align:center;
+
+}
+
+.exam-result .emoji{
+
+font-size:70px;
+
+margin-bottom:20px;
+
+}
+
+.exam-result h1{
+
+font-size:34px;
+
+margin-bottom:10px;
+
+}
+
+.exam-score{
+
+font-size:90px;
+
+font-weight:800;
+
+color:#2563eb;
+
+margin:30px 0;
+
+}
+
+.exam-info{
+
+margin-top:40px;
+
+display:grid;
+
+grid-template-columns:1fr 1fr;
+
+gap:20px;
+
+}
+
+.info-card{
+
+background:#f8fafc;
+
+padding:25px;
+
+border-radius:20px;
+
+}
+
+.info-card h3{
+
+font-size:15px;
+
+color:#888;
+
+margin-bottom:15px;
+
+}
+
+.info-card strong{
+
+font-size:32px;
+
+}
+
+.point-card{
+
+margin-top:30px;
+
+background:linear-gradient(135deg,#2563eb,#4f8cff);
+
+color:white;
+
+padding:30px;
+
+border-radius:24px;
+
+}
+
+.point-card h2{
+
+font-size:18px;
+
+margin-bottom:10px;
+
+}
+
+.point-card strong{
+
+font-size:45px;
+
+}
+
+.exam-buttons{
+
+margin-top:40px;
+
+display:flex;
+
+justify-content:center;
+
+gap:15px;
+
+}
+
+.exam-buttons a{
+
+text-decoration:none;
+
+}
+
+.exam-buttons button{
+
+padding:15px 35px;
+
+border:none;
+
+border-radius:15px;
+
+cursor:pointer;
+
+font-size:16px;
+
+font-weight:bold;
+
+}
+
+.retry{
+
+background:#2563eb;
+
+color:white;
+
+}
+
+.home{
+
+background:#edf2f7;
+
+}
+

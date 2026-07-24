@@ -122,7 +122,7 @@ if(!isset($_SESSION['nickname'])){
 
 
         <div class="department-card"
-        onclick="location.href='department.php'">
+        onclick="alert('준비중입니다.')">
 
             <div class="icon">
                 📡
@@ -178,7 +178,7 @@ if(!isset($_SESSION['nickname'])){
 
 
         <div class="department-card">
-
+        
 
             <div class="icon">
                 🤖

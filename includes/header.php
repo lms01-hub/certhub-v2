@@ -12,17 +12,17 @@ if (session_status() === PHP_SESSION_NONE) {
 
     <nav>
 
-        <a href="home.php">홈</a>
+        <a href="home.php">🏠홈</a>
 
-        <a href="#">자격증</a>
+        <a href="#">📚자격증</a>
 
-        <a href="quiz.php">CBT</a>
+        <a href="exam.php">🎯CBT</a>
 
-        <a href="#">취업정보</a>
+        <a href="#">💼취업정보</a>
 
-        <a href="ranking.php">랭킹</a>
+        <a href="ranking.php">🏆랭킹</a>
 
-        <a href="#">마이페이지</a>
+        <a href="#">👤마이페이지</a>
 
     </nav>
 
