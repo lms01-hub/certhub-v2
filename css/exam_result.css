@@ -1,0 +1,199 @@
+.result-container{
+
+    max-width:900px;
+
+    margin:60px auto;
+
+    padding:20px;
+
+}
+
+.result-card{
+
+    background:#fff;
+
+    border-radius:28px;
+
+    padding:55px;
+
+    box-shadow:0 20px 60px rgba(0,0,0,.08);
+
+    text-align:center;
+
+}
+
+.result-icon{
+
+    font-size:70px;
+
+}
+
+.result-card h1{
+
+    font-size:38px;
+
+    margin-top:15px;
+
+    color:#111827;
+
+}
+
+.result-sub{
+
+    color:#6b7280;
+
+    line-height:1.8;
+
+    margin-top:10px;
+
+}
+
+.score-circle{
+
+    width:180px;
+
+    height:180px;
+
+    border-radius:50%;
+
+    margin:45px auto;
+
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+
+    color:#fff;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    box-shadow:0 15px 35px rgba(37,99,235,.35);
+
+}
+
+.score-circle span{
+
+    font-size:60px;
+
+    font-weight:800;
+
+}
+
+.score-circle small{
+
+    font-size:22px;
+
+}
+
+.result-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,1fr);
+
+    gap:18px;
+
+    margin-top:20px;
+
+}
+
+.info-box{
+
+    background:#f8fafc;
+
+    border-radius:18px;
+
+    padding:25px;
+
+}
+
+.info-box h3{
+
+    color:#6b7280;
+
+    margin-bottom:12px;
+
+    font-size:15px;
+
+}
+
+.info-box strong{
+
+    font-size:28px;
+
+    color:#111827;
+
+}
+
+.result-buttons{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:15px;
+
+    margin-top:45px;
+
+}
+
+.result-buttons a{
+
+    text-decoration:none;
+
+    padding:18px;
+
+    border-radius:16px;
+
+    font-weight:700;
+
+    transition:.25s;
+
+}
+
+.btn-primary{
+
+    background:#2563eb;
+
+    color:#fff;
+
+}
+
+.btn-primary:hover{
+
+    transform:translateY(-3px);
+
+}
+
+.btn-secondary{
+
+    background:#eff6ff;
+
+    color:#2563eb;
+
+    border:2px solid #bfdbfe;
+
+}
+
+.btn-secondary:hover{
+
+    background:#dbeafe;
+
+}
+
+.btn-home{
+
+    background:#f3f4f6;
+
+    color:#111827;
+
+}
+
+.btn-home:hover{
+
+    background:#e5e7eb;
+
+}

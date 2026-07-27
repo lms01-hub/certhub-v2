@@ -1,5 +1,6 @@
 <?php
-
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 session_start();
 include "db.php";
 
@@ -46,7 +47,29 @@ while($row=mysqli_fetch_assoc($result)){
 if(count($examIds)==0){
     die("등록된 문제가 없습니다.");
 }
+// 이전 오답노트 초기화
 
+$deleteSql = "
+
+DELETE FROM wrong_answers
+WHERE user_id=?
+AND certificate_id=?
+
+";
+
+
+$deleteStmt = mysqli_prepare($conn,$deleteSql);
+
+
+mysqli_stmt_bind_param(
+    $deleteStmt,
+    "ii",
+    $_SESSION['user_id'],
+    $certificate_id
+);
+
+
+mysqli_stmt_execute($deleteStmt);
 // 시험 세션 생성
 $_SESSION['exam_ids']=$examIds;
 $_SESSION['exam_current']=0;

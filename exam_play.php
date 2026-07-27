@@ -157,7 +157,21 @@ $question=mysqli_fetch_assoc($result);
 
 $selected = 
 $_SESSION['exam_answers'][$questionId] ?? 0;
+// 남은 시험 시간 계산
+$limit = 30 * 60; // 30분
 
+$elapsed = time() - $_SESSION['exam_start'];
+
+$remaining = $limit - $elapsed;
+
+
+// 시간이 끝난 경우 자동 제출
+if($remaining <= 0){
+
+    header("Location: exam_submit.php");
+    exit;
+
+}
 
 ?>
 
@@ -172,7 +186,7 @@ $_SESSION['exam_answers'][$questionId] ?? 0;
 
 <link rel="stylesheet" href="css/style.css">
 
-<link rel="stylesheet" href="css/exam.css">
+<link rel="stylesheet" href="css/exam_play.css">
 
 </head>
 
@@ -210,13 +224,12 @@ $_SESSION['exam_answers'][$questionId] ?? 0;
 
             </div>
 
+            <div class="timer" id="timer">
 
-            <div class="timer">
-
-                ⏱
-                <?= floor((time()-$_SESSION['exam_start'])/60) ?>분
+                 ⏱ 계산중...
 
             </div>
+            
 
 
         </div>
@@ -276,7 +289,7 @@ $_SESSION['exam_answers'][$questionId] ?? 0;
 
         <!-- 보기 -->
 
-        <form method="post">
+        <form method="post" id="examForm">
 
 
         <div class="choices">
@@ -525,7 +538,54 @@ $_SESSION['exam_answers'][$questionId] ?? 0;
 
 <?php include "includes/footer.php"; ?>
 
+<script>
 
+let examTime = <?= $remaining ?>;
+
+
+const timer = document.getElementById("timer");
+
+
+
+function updateTimer(){
+
+
+    let min = Math.floor(examTime / 60);
+
+    let sec = examTime % 60;
+
+
+    min = String(min).padStart(2,"0");
+
+    sec = String(sec).padStart(2,"0");
+
+
+    timer.innerHTML = 
+    "⏱ " + min + ":" + sec;
+
+
+
+    if(examTime <= 0){
+
+        location.href="exam_submit.php";
+
+        return;
+
+    }
+
+
+    examTime--;
+
+}
+
+
+updateTimer();
+
+
+setInterval(updateTimer,1000);
+
+
+</script>
 </body>
 
 </html>

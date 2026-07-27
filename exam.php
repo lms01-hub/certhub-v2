@@ -39,6 +39,7 @@ $result = mysqli_query($conn,$sql);
 <title>CBT 시험 | CertHub</title>
 
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/exam.css">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -196,48 +197,47 @@ $result = mysqli_query($conn,$sql);
 
 
 
+<div class="exam-footer">
 
-                <div class="exam-footer">
+    <form action="exam_start.php" method="post">
 
+        <input
+            type="hidden"
+            name="certificate_id"
+            value="<?= $cert['id'] ?>">
 
-                    <form action="exam_start.php" method="post">
+        <button class="exam-start-btn">
 
+            🚀 시험 시작하기
 
-                        <input
+        </button>
 
-                        type="hidden"
+    </form>
 
-                        name="certificate_id"
+    <a
+        href="wrong_note.php?certificate_id=<?= $cert['id'] ?>"
+        class="wrong-btn">
 
-                        value="<?= $cert['id'] ?>">
+        📒 오답노트
 
+    </a>
 
-
-                        <button class="exam-start-btn">
-
-
-                            시험 시작하기 →
-
-                        </button>
-
-
-
-                    </form>
-
-
-                </div>
+</div>
 
 
+                
+</div>
 
-            </div>
+
+          
 
 
 
         <?php } ?>
 
 
-
         </div>
+        
 
 
 
