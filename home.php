@@ -34,7 +34,25 @@ if(!isset($_SESSION['nickname'])){
 
 
 <?php include "includes/header.php"; ?>
+<?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
 
+<section class="admin-access-bar">
+
+    <div>
+
+        <span>
+            🛠 관리자 계정으로 접속 중입니다.
+        </span>
+
+        <a href="admin/dashboard.php">
+            관리자 대시보드 이동 →
+        </a>
+
+    </div>
+
+</section>
+
+<?php endif; ?>
 
 
 

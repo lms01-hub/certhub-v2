@@ -2270,3 +2270,53 @@ background:#edf2f7;
 
 }
 
+.admin-access-bar {
+    padding: 16px 7%;
+    background: #111827;
+}
+
+.admin-access-bar > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.admin-access-bar span {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.admin-access-bar a {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.admin-access-bar a:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+    .admin-access-bar > div {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .admin-access-bar a {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
