@@ -97,6 +97,21 @@ $result = mysqli_query($conn,$sql);
 
 
 
+    <?php if (
+    isset($_SESSION['role'])
+    && $_SESSION['role'] === 'admin'
+): ?>
+
+<div class="admin-exam-menu">
+
+    <a href="admin/questions.php">
+        ⚙ 관리자 문제 관리
+    </a>
+
+</div>
+
+<?php endif; ?>
+
 
 
     <!-- 시험 카드 영역 -->
