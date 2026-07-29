@@ -1,324 +1,407 @@
-/* =========================
-   CertHub Wrong Note Design
-========================= */
-
-
-body{
-
-    background:#f8fafc;
-
+.wrong-container {
+    width: min(1100px, calc(100% - 40px));
+    margin: 50px auto 90px;
 }
 
-
-/* 전체 */
-
-.wrong-container{
-
-    max-width:1100px;
-
-    margin:50px auto;
-
-    padding:0 20px;
-
+.wrong-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 32px;
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    background: #ffffff;
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
 }
 
-
-
-/* 헤더 */
-
-.wrong-header{
-
-    background:white;
-
-    padding:40px;
-
-    border-radius:24px;
-
-    margin-bottom:30px;
-
-    box-shadow:
-
-    0 10px 30px rgba(0,0,0,.06);
-
+.wrong-label {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
 }
 
-
-
-.wrong-header h1{
-
-    font-size:34px;
-
-    font-weight:800;
-
-    margin-bottom:12px;
-
+.wrong-header h1 {
+    margin: 0 0 12px;
+    color: #0f172a;
+    font-size: 32px;
 }
 
-
-
-.wrong-header p{
-
-    color:#64748b;
-
-    font-size:16px;
-
+.wrong-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
 }
 
-
-
-.wrong-count{
-
-    display:inline-block;
-
-    margin-top:20px;
-
-    background:#fee2e2;
-
-    color:#dc2626;
-
-    padding:10px 18px;
-
-    border-radius:30px;
-
-    font-weight:700;
-
+.wrong-count {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 165px;
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: #eff6ff;
+    color: #2563eb;
 }
 
-
-
-
-
-/* 리스트 */
-
-.wrong-list{
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:25px;
-
+.wrong-count span {
+    margin-right: auto;
+    font-size: 13px;
+    font-weight: 700;
 }
 
-
-
-
-
-/* 오답 카드 */
-
-.wrong-card{
-
-    background:white;
-
-    padding:35px;
-
-    border-radius:24px;
-
-    box-shadow:
-
-    0 10px 30px rgba(0,0,0,.06);
-
-    transition:.2s;
-
+.wrong-count strong {
+    font-size: 30px;
+    font-weight: 800;
 }
 
-
-
-.wrong-card:hover{
-
-    transform:translateY(-4px);
-
+.wrong-count small {
+    font-size: 13px;
+    font-weight: 700;
 }
 
-
-
-
-
-/* 문제 */
-
-.question-title{
-
-    font-size:21px;
-
-    font-weight:700;
-
-    line-height:1.6;
-
-    margin-bottom:25px;
-
+.wrong-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 18px 0 28px;
 }
 
-
-
-
-
-/* 답 영역 */
-
-.answer-box{
-
-    display:grid;
-
-    grid-template-columns:1fr 1fr;
-
-    gap:15px;
-
-    margin-bottom:25px;
-
+.wrong-actions a,
+.empty-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 17px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
 }
 
-
-
-.my-answer,
-
-.correct-answer{
-
-    padding:18px;
-
-    border-radius:16px;
-
-    font-size:16px;
-
+.wrong-action-primary,
+.empty-button {
+    background: #2563eb;
+    color: #ffffff;
 }
 
-
-
-.my-answer{
-
-    background:#fef2f2;
-
-    color:#dc2626;
-
+.wrong-action-secondary {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
 }
 
-
-
-.correct-answer{
-
-    background:#ecfdf5;
-
-    color:#16a34a;
-
+.wrong-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
-
-
-
-
-.answer-box strong{
-
-    display:block;
-
-    font-size:22px;
-
-    margin-top:8px;
-
+.wrong-card {
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
 }
 
-
-
-
-
-/* 보기 */
-
-.choices{
-
-    background:#f8fafc;
-
-    padding:20px;
-
-    border-radius:18px;
-
-    margin-bottom:20px;
-
+.wrong-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
 }
 
-
-
-.choices p{
-
-    margin:10px 0;
-
-    color:#334155;
-
+.question-number {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 800;
 }
 
-
-
-
-
-/* 해설 */
-
-.explanation{
-
-    background:#eff6ff;
-
-    color:#1d4ed8;
-
-    padding:20px;
-
-    border-radius:18px;
-
-    line-height:1.6;
-
+.wrong-status {
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 800;
 }
 
-
-
-
-
-/* 데이터 없음 */
-
-.empty-box{
-
-    background:white;
-
-    text-align:center;
-
-    padding:80px 20px;
-
-    border-radius:24px;
-
-    box-shadow:
-
-    0 10px 30px rgba(0,0,0,.06);
-
+.question-title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 20px;
+    line-height: 1.65;
 }
 
-
-
-.empty-box h2{
-
-    margin-top:20px;
-
+.answer-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 22px 0;
 }
 
-
-
-.empty-box p{
-
-    color:#64748b;
-
+.answer-summary-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-radius: 12px;
 }
 
+.answer-summary-box span {
+    font-size: 13px;
+    font-weight: 700;
+}
 
+.answer-summary-box strong {
+    font-size: 16px;
+}
 
+.answer-summary-box.my-answer {
+    background: #fff1f2;
+    color: #be123c;
+}
 
+.answer-summary-box.correct-answer {
+    background: #ecfdf5;
+    color: #047857;
+}
 
-@media(max-width:700px){
+.choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 
+.choice-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 54px;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+}
 
-    .answer-box{
+.choice-number {
+    display: flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 800;
+}
 
-        grid-template-columns:1fr;
+.choice-text {
+    flex: 1;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.6;
+}
 
+.choice-item.is-correct {
+    border-color: #86efac;
+    background: #f0fdf4;
+}
+
+.choice-item.is-correct .choice-number {
+    background: #22c55e;
+    color: #ffffff;
+}
+
+.choice-item.is-wrong {
+    border-color: #fda4af;
+    background: #fff1f2;
+}
+
+.choice-item.is-wrong .choice-number {
+    background: #f43f5e;
+    color: #ffffff;
+}
+
+.choice-status {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.choice-status.correct {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.choice-status.wrong {
+    background: #ffe4e6;
+    color: #be123c;
+}
+
+.explanation {
+    margin-top: 22px;
+    padding: 18px;
+    border-left: 4px solid #f59e0b;
+    border-radius: 10px;
+    background: #fffbeb;
+}
+
+.explanation-title {
+    margin-bottom: 8px;
+    color: #92400e;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.explanation p {
+    margin: 0;
+    color: #78350f;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.wrong-date {
+    margin-top: 15px;
+    color: #94a3b8;
+    font-size: 12px;
+    text-align: right;
+}
+
+.empty-box {
+    padding: 70px 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    background: #ffffff;
+    text-align: center;
+}
+
+.empty-icon {
+    margin-bottom: 14px;
+    font-size: 45px;
+}
+
+.empty-box h2 {
+    margin: 0 0 10px;
+    color: #0f172a;
+}
+
+.empty-box p {
+    margin: 0 0 22px;
+    color: #64748b;
+}
+
+@media (max-width: 700px) {
+    .wrong-container {
+        width: min(100% - 24px, 1100px);
+        margin-top: 25px;
     }
 
-
-    .wrong-header h1{
-
-        font-size:26px;
-
+    .wrong-header {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 23px;
     }
 
+    .wrong-header h1 {
+        font-size: 26px;
+    }
 
+    .wrong-count {
+        width: auto;
+    }
+
+    .wrong-card {
+        padding: 20px;
+    }
+
+    .answer-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .choice-status {
+        display: none;
+    }
+}
+
+.alert-success {
+    margin-bottom: 18px;
+    padding: 14px 18px;
+    border: 1px solid #86efac;
+    border-radius: 12px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.wrong-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+.wrong-delete-form {
+    margin: 0;
+}
+
+.wrong-delete-button {
+    padding: 9px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #dc2626;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background 0.2s,    
+        border-color 0.2s,
+        transform 0.2s;
+}
+
+.wrong-delete-button:hover {
+    border-color: #f87171;
+    background: #fef2f2;
+    transform: translateY(-1px);
+}
+.wrong-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.wrong-retry-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+        background 0.2s,
+        border-color 0.2s,
+        transform 0.2s;
+}
+
+.wrong-retry-button:hover {
+    border-color: #60a5fa;
+    background: #dbeafe;
+    transform: translateY(-1px);
 }
