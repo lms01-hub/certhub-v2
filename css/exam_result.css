@@ -197,3 +197,133 @@
     background:#e5e7eb;
 
 }
+.result-certificate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.result-card.passed {
+    border-top: 5px solid #22c55e;
+}
+
+.result-card.failed {
+    border-top: 5px solid #f97316;
+}
+
+.pass-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 18px 0 25px;
+    padding: 9px 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.pass-status.passed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.pass-status.failed {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 25px;
+}
+
+.info-box {
+    padding: 18px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #f8fafc;
+}
+
+.info-box h3 {
+    margin: 0 0 8px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.info-box strong {
+    color: #111827;
+    font-size: 20px;
+}
+
+.point-value {
+    color: #2563eb !important;
+}
+
+.result-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 14px;
+    background: #f8fafc;
+}
+
+.result-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.result-summary span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.result-summary strong {
+    color: #334155;
+    font-size: 15px;
+}
+
+.passed-text {
+    color: #15803d !important;
+}
+
+.failed-text {
+    color: #c2410c !important;
+}
+
+.time-over-message {
+    margin: 18px 0 0;
+    padding: 12px 15px;
+    border: 1px solid #fed7aa;
+    border-radius: 11px;
+    background: #fff7ed;
+    color: #c2410c;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+@media (max-width: 700px) {
+    .result-grid,
+    .result-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .result-grid,
+    .result-summary {
+        grid-template-columns: 1fr;
+    }
+}
