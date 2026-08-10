@@ -2862,3 +2862,83 @@ background:#edf2f7;
         padding: 18px 22px;
     }
 }
+
+/* ========================================
+   MyPage - Result Status
+======================================== */
+
+.pass-text {
+    color: #16a34a !important;
+}
+
+.fail-text {
+    color: #dc2626 !important;
+}
+.recent-exam-list {
+    border-top: 1px solid #edf0f5;
+}
+
+.recent-exam-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 20px 28px;
+    border-bottom: 1px solid #edf0f5;
+    transition: background 0.2s ease;
+}
+
+.recent-exam-item:last-child {
+    border-bottom: none;
+}
+
+.recent-exam-item:hover {
+    background: #f8faff;
+}
+
+.recent-exam-main {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.recent-exam-certificate {
+    color: #273149;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.recent-exam-date {
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+.recent-exam-result {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.recent-exam-result > div {
+    text-align: right;
+}
+
+.recent-exam-result span {
+    display: block;
+    margin-bottom: 4px;
+    color: #98a2b3;
+    font-size: 11px;
+}
+
+.recent-exam-result strong {
+    color: #3155d9;
+    font-size: 16px;
+}
+
+.pass-text {
+    color: #16a34a !important;
+}
+
+.fail-text {
+    color: #dc2626 !important;
+}
