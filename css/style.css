@@ -2320,3 +2320,545 @@ background:#edf2f7;
     }
 }
 
+/* ========================================
+   My Page
+======================================== */
+
+.mypage-body {
+    min-height: 100vh;
+    margin: 0;
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(66, 99, 235, 0.12),
+            transparent 30%
+        ),
+        #f6f8fc;
+    color: #172033;
+}
+
+.mypage-body *,
+.mypage-body *::before,
+.mypage-body *::after {
+    box-sizing: border-box;
+}
+
+.mypage-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid #e8edf5;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+}
+
+.mypage-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(1180px, calc(100% - 40px));
+    min-height: 72px;
+    margin: 0 auto;
+}
+
+.mypage-logo {
+    color: #3155d9;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+
+.mypage-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mypage-nav a {
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: #667085;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.mypage-nav a:hover {
+    color: #3155d9;
+    background: #eef2ff;
+}
+
+.mypage-nav a.active {
+    color: #3155d9;
+    background: #e9eeff;
+}
+
+.mypage-container {
+    width: min(1180px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 54px 0 80px;
+}
+
+.mypage-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 30px;
+    margin-bottom: 32px;
+}
+
+.mypage-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #3155d9;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.7px;
+}
+
+.mypage-intro h1 {
+    margin: 0;
+    color: #172033;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.18;
+    letter-spacing: -1.8px;
+}
+
+.mypage-intro p {
+    margin: 12px 0 0;
+    color: #667085;
+    font-size: 16px;
+}
+
+.mypage-home-button,
+.mypage-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.mypage-home-button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #d8e0ef;
+    color: #344054;
+    background: #ffffff;
+}
+
+.mypage-home-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(31, 45, 74, 0.08);
+}
+
+.mypage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
+    gap: 22px;
+}
+
+.mypage-card {
+    overflow: hidden;
+    border: 1px solid #e8edf5;
+    border-radius: 22px;
+    background: #ffffff;
+    box-shadow: 0 12px 35px rgba(33, 47, 80, 0.07);
+}
+
+.profile-card {
+    padding: 30px;
+}
+
+.profile-summary {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    border-radius: 24px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #3155d9, #6b7df4);
+    font-size: 30px;
+    font-weight: 900;
+    box-shadow: 0 12px 24px rgba(49, 85, 217, 0.25);
+}
+
+.profile-summary-text {
+    min-width: 0;
+}
+
+.profile-label {
+    display: inline-block;
+    margin-bottom: 7px;
+    color: #3155d9;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.profile-summary-text h2 {
+    margin: 0;
+    color: #172033;
+    font-size: 25px;
+    letter-spacing: -0.8px;
+}
+
+.profile-summary-text p {
+    overflow: hidden;
+    margin: 7px 0 0;
+    color: #667085;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-information {
+    padding-top: 12px;
+}
+
+.profile-information-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 15px 2px;
+    border-bottom: 1px solid #f0f2f6;
+}
+
+.profile-information-row:last-child {
+    border-bottom: none;
+}
+
+.profile-information-row span {
+    color: #667085;
+    font-size: 14px;
+}
+
+.profile-information-row strong {
+    color: #273149;
+    font-size: 14px;
+    text-align: right;
+}
+
+.profile-information-row .point-value {
+    color: #3155d9;
+    font-size: 17px;
+}
+
+.level-card {
+    padding: 28px;
+}
+
+.mypage-card-heading {
+    padding: 26px 28px 20px;
+}
+
+.level-card .mypage-card-heading {
+    padding: 0 0 24px;
+}
+
+.mypage-card-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.mypage-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    color: #3155d9;
+    background: #edf1ff;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.mypage-card-heading h2 {
+    margin: 0;
+    color: #172033;
+    font-size: 19px;
+    letter-spacing: -0.5px;
+}
+
+.mypage-card-heading p {
+    margin: 5px 0 0;
+    color: #8a94a6;
+    font-size: 13px;
+}
+
+.level-preview {
+    padding: 25px;
+    border: 1px solid #e8edff;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #f7f9ff, #eef2ff);
+}
+
+.level-preview strong {
+    display: block;
+    color: #3155d9;
+    font-size: 31px;
+    letter-spacing: -1px;
+}
+
+.level-progress {
+    overflow: hidden;
+    height: 9px;
+    margin: 20px 0 14px;
+    border-radius: 999px;
+    background: #dfe5f7;
+}
+
+.level-progress-bar {
+    width: 25%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #3155d9, #6b7df4);
+}
+
+.level-preview span {
+    color: #68738c;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.mypage-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.mypage-stat-card {
+    padding: 24px;
+    border: 1px solid #e8edf5;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 9px 28px rgba(33, 47, 80, 0.05);
+}
+
+.stat-title {
+    display: block;
+    color: #667085;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.mypage-stat-card strong {
+    display: block;
+    margin: 14px 0 9px;
+    color: #172033;
+    font-size: 29px;
+    letter-spacing: -1px;
+}
+
+.mypage-stat-card p {
+    margin: 0;
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+.mypage-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr);
+    gap: 22px;
+}
+
+.mypage-empty-state {
+    padding: 35px 28px 40px;
+    border-top: 1px solid #edf0f5;
+    text-align: center;
+}
+
+.empty-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin-bottom: 17px;
+    border-radius: 22px;
+    color: #3155d9;
+    background: #edf1ff;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.mypage-empty-state h3 {
+    margin: 0;
+    color: #273149;
+    font-size: 18px;
+}
+
+.mypage-empty-state p {
+    margin: 10px 0 22px;
+    color: #7a8498;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.mypage-primary-button {
+    min-height: 45px;
+    padding: 0 20px;
+    color: #ffffff;
+    background: #3155d9;
+    box-shadow: 0 9px 20px rgba(49, 85, 217, 0.22);
+}
+
+.mypage-primary-button:hover {
+    transform: translateY(-2px);
+    background: #2848c1;
+}
+
+.account-menu {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid #edf0f5;
+}
+
+.account-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 19px 28px;
+    border: none;
+    border-bottom: 1px solid #edf0f5;
+    color: #344054;
+    background: #ffffff;
+    font-family: inherit;
+    text-align: left;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.account-menu-item:last-child {
+    border-bottom: none;
+}
+
+.account-menu-item span:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.account-menu-item strong {
+    font-size: 14px;
+}
+
+.account-menu-item small {
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+.account-menu-item:not(.disabled):hover {
+    padding-left: 33px;
+    background: #f8faff;
+}
+
+.account-menu-item.disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+}
+
+.logout-item strong,
+.logout-item > span:last-child {
+    color: #dc3f4f;
+}
+
+@media (max-width: 980px) {
+    .mypage-nav {
+        display: none;
+    }
+
+    .mypage-grid,
+    .mypage-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mypage-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .mypage-header-inner,
+    .mypage-container {
+        width: min(100% - 28px, 1180px);
+    }
+
+    .mypage-container {
+        padding-top: 36px;
+    }
+
+    .mypage-intro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .mypage-home-button {
+        width: 100%;
+    }
+
+    .profile-card,
+    .level-card {
+        padding: 22px;
+    }
+
+    .profile-summary {
+        align-items: flex-start;
+    }
+
+    .profile-avatar {
+        width: 62px;
+        height: 62px;
+        border-radius: 19px;
+        font-size: 24px;
+    }
+
+    .profile-information-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .profile-information-row strong {
+        text-align: left;
+        word-break: break-all;
+    }
+
+    .mypage-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mypage-card-heading {
+        padding: 22px 22px 17px;
+    }
+
+    .mypage-empty-state {
+        padding: 30px 22px 34px;
+    }
+
+    .account-menu-item {
+        padding: 18px 22px;
+    }
+}

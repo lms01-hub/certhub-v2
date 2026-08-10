@@ -23,6 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['nickname'] = $user['nickname'];
+            $_SESSION['role'] = $user['role'];
             $_SESSION['point'] = $user['point'];
 
             header("Location: home.php");

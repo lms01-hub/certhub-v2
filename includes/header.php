@@ -22,7 +22,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
         <a href="ranking.php">🏆랭킹</a>
 
-        <a href="#">👤마이페이지</a>
+        <a href="mypage.php">👤마이페이지</a>
 
     </nav>
 
