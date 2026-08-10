@@ -305,99 +305,331 @@ try {
     mysqli_stmt_close($exam_stmt);
 
 
-    /*
-     * 포인트 지급
-     * 정답 한 문제당 10포인트
-     */
-    $exam_mode = $_SESSION['exam_mode'] ?? 'normal';
+  /*
+ * =========================================
+ * 포인트 / 레벨 처리
+ *
+ * - 일반 시험: 정답 1문제당 10P
+ * - 오답 재풀이: 포인트 지급 없음
+ * - 100P마다 레벨 1 상승
+ * =========================================
+ */
 
-if ($exam_mode === 'wrong_retry') {
-    $earned_point = 0;
-} else {
-    $earned_point = $correct_count * 10;
-}
+$exam_mode = $_SESSION['exam_mode'] ?? 'normal';
+/*
+ * =========================================
+ * 연속 학습(streak) 갱신
+ *
+ * 일반 시험 제출 시에만 처리
+ * - 오늘 처음 학습: streak 유지 또는 +1
+ * - 어제 학습함: +1
+ * - 이틀 이상 비었음: 1로 초기화
+ * - 오늘 이미 학습함: 변화 없음
+ * =========================================
+ */
 
-    $point_sql = "
-        UPDATE users
-        SET point = point + ?
-        WHERE id = ?
-    ";
+if ($exam_mode !== 'wrong_retry') {
 
-    $point_stmt = mysqli_prepare(
-        $conn,
-        $point_sql
-    );
-
-    if (!$point_stmt) {
-        throw new Exception(
-            "포인트 지급 준비 중 오류가 발생했습니다."
-        );
-    }
-
-    mysqli_stmt_bind_param(
-        $point_stmt,
-        "ii",
-        $earned_point,
-        $user_id
-    );
-
-    if (!mysqli_stmt_execute($point_stmt)) {
-        throw new Exception(
-            "포인트 지급 중 오류가 발생했습니다."
-        );
-    }
-
-    mysqli_stmt_close($point_stmt);
-
-
-    // 현재 보유 포인트 조회
-    $user_sql = "
-        SELECT point
+    $streak_sql = "
+        SELECT
+            streak,
+            last_study_date
         FROM users
         WHERE id = ?
         LIMIT 1
     ";
 
-    $user_stmt = mysqli_prepare(
+    $streak_stmt = mysqli_prepare(
         $conn,
-        $user_sql
+        $streak_sql
     );
 
-    if (!$user_stmt) {
+    if (!$streak_stmt) {
         throw new Exception(
-            "회원 정보 조회 준비 중 오류가 발생했습니다."
+            "연속 학습 정보 조회 준비 중 오류가 발생했습니다."
         );
     }
 
     mysqli_stmt_bind_param(
-        $user_stmt,
+        $streak_stmt,
         "i",
         $user_id
     );
 
-    if (!mysqli_stmt_execute($user_stmt)) {
+    if (!mysqli_stmt_execute($streak_stmt)) {
         throw new Exception(
-            "회원 포인트 조회 중 오류가 발생했습니다."
+            "연속 학습 정보 조회 중 오류가 발생했습니다."
         );
     }
 
-    $user_result =
-        mysqli_stmt_get_result($user_stmt);
+    $streak_result =
+        mysqli_stmt_get_result($streak_stmt);
 
-    $user_info =
-        mysqli_fetch_assoc($user_result);
+    $streak_info =
+        mysqli_fetch_assoc($streak_result);
 
-    mysqli_stmt_close($user_stmt);
+    mysqli_stmt_close($streak_stmt);
 
-
-    if (!$user_info) {
+    if (!$streak_info) {
         throw new Exception(
-            "회원 정보를 찾을 수 없습니다."
+            "회원 연속 학습 정보를 찾을 수 없습니다."
         );
     }
 
-    $current_point =
-        (int)$user_info['point'];
+    $current_streak =
+        (int)$streak_info['streak'];
+
+    $last_study_date =
+        $streak_info['last_study_date'];
+
+    $today =
+        date('Y-m-d');
+
+    $yesterday =
+        date(
+            'Y-m-d',
+            strtotime('-1 day')
+        );
+
+
+    /*
+     * 오늘 첫 학습
+     */
+    if ($last_study_date !== $today) {
+
+        /*
+         * 어제도 학습했다면 연속 +1
+         */
+        if ($last_study_date === $yesterday) {
+
+            $new_streak =
+                $current_streak + 1;
+
+        } else {
+
+            /*
+             * 첫 학습 또는 하루 이상 쉬었으면
+             * 다시 1일부터 시작
+             */
+            $new_streak = 1;
+        }
+
+
+        $update_streak_sql = "
+            UPDATE users
+            SET
+                streak = ?,
+                last_study_date = ?
+            WHERE id = ?
+        ";
+
+        $update_streak_stmt =
+            mysqli_prepare(
+                $conn,
+                $update_streak_sql
+            );
+
+        if (!$update_streak_stmt) {
+            throw new Exception(
+                "연속 학습 정보 저장 준비 중 오류가 발생했습니다."
+            );
+        }
+
+        mysqli_stmt_bind_param(
+            $update_streak_stmt,
+            "isi",
+            $new_streak,
+            $today,
+            $user_id
+        );
+
+        if (!mysqli_stmt_execute(
+            $update_streak_stmt
+        )) {
+            throw new Exception(
+                "연속 학습 정보 저장 중 오류가 발생했습니다."
+            );
+        }
+
+        mysqli_stmt_close(
+            $update_streak_stmt
+        );
+
+    } else {
+
+        /*
+         * 오늘 이미 학습한 경우
+         * streak 변화 없음
+         */
+        $new_streak =
+            $current_streak;
+    }
+
+} else {
+
+    /*
+     * 오답 재풀이는 출석으로 인정하지 않음
+     */
+    $new_streak = null;
+}
+$points_per_level = 100;
+
+
+/*
+ * 이번 시험 획득 포인트
+ */
+if ($exam_mode === 'wrong_retry') {
+
+    $earned_point = 0;
+
+} else {
+
+    $earned_point = $correct_count * 10;
+}
+
+
+/*
+ * 포인트 지급 전 현재 사용자 정보 조회
+ */
+$user_sql = "
+    SELECT
+        point,
+        level
+    FROM users
+    WHERE id = ?
+    LIMIT 1
+";
+
+
+$user_stmt = mysqli_prepare(
+    $conn,
+    $user_sql
+);
+
+
+if (!$user_stmt) {
+    throw new Exception(
+        "회원 정보 조회 준비 중 오류가 발생했습니다."
+    );
+}
+
+
+mysqli_stmt_bind_param(
+    $user_stmt,
+    "i",
+    $user_id
+);
+
+
+if (!mysqli_stmt_execute($user_stmt)) {
+    throw new Exception(
+        "회원 정보 조회 중 오류가 발생했습니다."
+    );
+}
+
+
+$user_result =
+    mysqli_stmt_get_result($user_stmt);
+
+
+$user_info =
+    mysqli_fetch_assoc($user_result);
+
+
+mysqli_stmt_close($user_stmt);
+
+
+if (!$user_info) {
+    throw new Exception(
+        "회원 정보를 찾을 수 없습니다."
+    );
+}
+
+
+/*
+ * 기존 포인트
+ */
+$previous_point =
+    (int)$user_info['point'];
+
+
+/*
+ * DB level 값에 의존하지 않고
+ * 포인트 기준으로 이전 레벨 계산
+ */
+$previous_level =
+    intdiv(
+        $previous_point,
+        $points_per_level
+    ) + 1;
+
+
+/*
+ * 새 포인트 계산
+ */
+$current_point =
+    $previous_point + $earned_point;
+
+
+/*
+ * 새 레벨 계산
+ */
+$current_level =
+    intdiv(
+        $current_point,
+        $points_per_level
+    ) + 1;
+
+
+/*
+ * 레벨업 여부
+ */
+$is_level_up =
+    $current_level > $previous_level;
+
+
+/*
+ * 포인트 + 레벨 DB 반영
+ */
+$point_sql = "
+    UPDATE users
+    SET
+        point = ?,
+        level = ?
+    WHERE id = ?
+";
+
+
+$point_stmt = mysqli_prepare(
+    $conn,
+    $point_sql
+);
+
+
+if (!$point_stmt) {
+    throw new Exception(
+        "포인트 및 레벨 저장 준비 중 오류가 발생했습니다."
+    );
+}
+
+
+mysqli_stmt_bind_param(
+    $point_stmt,
+    "iii",
+    $current_point,
+    $current_level,
+    $user_id
+);
+
+
+if (!mysqli_stmt_execute($point_stmt)) {
+    throw new Exception(
+        "포인트 및 레벨 저장 중 오류가 발생했습니다."
+    );
+}
+
+
+mysqli_stmt_close($point_stmt);
 
 
     // 모든 DB 처리가 정상 완료되었을 때 반영
@@ -420,7 +652,14 @@ if ($exam_mode === 'wrong_retry') {
 
     $_SESSION['result_point'] = $earned_point;
     $_SESSION['result_current_point'] = $current_point;
+$_SESSION['result_previous_level'] =
+    $previous_level;
 
+$_SESSION['result_current_level'] =
+    $current_level;
+
+$_SESSION['result_level_up'] =
+    $is_level_up;
     $_SESSION['result_certificate_id'] =
         $certificate_id;
 
@@ -434,7 +673,7 @@ if ($exam_mode === 'wrong_retry') {
 
     // 홈 화면 포인트 표시 갱신
     $_SESSION['point'] = $current_point;
-
+    $_SESSION['level'] = $current_level;
 
     /*
      * 시험 진행 세션 정리
