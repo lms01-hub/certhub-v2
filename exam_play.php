@@ -5,188 +5,276 @@ session_start();
 include "db.php";
 
 
-if(!isset($_SESSION['user_id'])){
-
+// 로그인 확인
+if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
-
 }
 
 
-if(!isset($_SESSION['exam_ids'])){
-
+// 시험 세션 확인
+if (
+    !isset($_SESSION['exam_ids'])
+    || !is_array($_SESSION['exam_ids'])
+    || count($_SESSION['exam_ids']) === 0
+    || !isset($_SESSION['exam_current'])
+    || !isset($_SESSION['exam_start'])
+    || !isset($_SESSION['certificate_id'])
+) {
     header("Location: exam.php");
     exit;
-
 }
-
 
 
 $total = count($_SESSION['exam_ids']);
 
-$current = $_SESSION['exam_current'];
+$current = (int)$_SESSION['exam_current'];
 
 
-
-// 문제 번호 이동
-if(isset($_GET['q'])){
-
-    $move = (int)$_GET['q'];
-
-    if($move >=0 && $move < $total){
-
-        $_SESSION['exam_current']=$move;
-
-    }
-
-    header("Location: exam_play.php");
-    exit;
-
+// 현재 문제 번호 보정
+if ($current < 0 || $current >= $total) {
+    $_SESSION['exam_current'] = 0;
+    $current = 0;
 }
 
 
-
-// 답 저장
-if($_SERVER['REQUEST_METHOD']=="POST"){
-
-
-    $qid = $_SESSION['exam_ids'][$current];
-
-
-    if(isset($_POST['answer'])){
-
-        $_SESSION['exam_answers'][$qid]
-        =
-        (int)$_POST['answer'];
-
-    }
-
-
-
-    // 이전
-    if(isset($_POST['prev'])){
-
-
-        if($_SESSION['exam_current']>0){
-
-            $_SESSION['exam_current']--;
-
-        }
-
-
-        header("Location: exam_play.php");
-        exit;
-
-    }
-
-
-
-    // 다음
-
-    if(isset($_POST['next'])){
-
-
-        if($_SESSION['exam_current'] < $total-1){
-
-            $_SESSION['exam_current']++;
-
-        }
-        else{
-
-            header("Location: exam_submit.php");
-            exit;
-
-        }
-
-
-        header("Location: exam_play.php");
-        exit;
-
-
-    }
-
-
-
+// 답안 배열 확인
+if (
+    !isset($_SESSION['exam_answers'])
+    || !is_array($_SESSION['exam_answers'])
+) {
+    $_SESSION['exam_answers'] = [];
 }
 
 
-
-// 현재 문제 가져오기
-
-$current=$_SESSION['exam_current'];
-
-$questionId=$_SESSION['exam_ids'][$current];
+// 시험 제한시간
+$limit = 30 * 60;
 
 
-
-$sql="
-
-SELECT questions.*,
-certificates.name AS certificate_name
-
-FROM questions
-
-JOIN certificates
-
-ON questions.certificate_id=certificates.id
-
-WHERE questions.id=?
-
-";
-
-
-
-$stmt=mysqli_prepare($conn,$sql);
-
-mysqli_stmt_bind_param(
-    $stmt,
-    "i",
-    $questionId
-);
-
-
-mysqli_stmt_execute($stmt);
-
-
-$result=mysqli_stmt_get_result($stmt);
-
-
-$question=mysqli_fetch_assoc($result);
-
-
-
-$selected = 
-$_SESSION['exam_answers'][$questionId] ?? 0;
-// 남은 시험 시간 계산
-$limit = 30 * 60; // 30분
-
-$elapsed = time() - $_SESSION['exam_start'];
-
+// 남은 시간 계산
+$elapsed = time() - (int)$_SESSION['exam_start'];
 $remaining = $limit - $elapsed;
 
 
-// 시간이 끝난 경우 자동 제출
-if($remaining <= 0){
+// 서버 기준으로 시간이 종료된 경우
+if ($remaining <= 0) {
+    $_SESSION['exam_time_over'] = true;
 
     header("Location: exam_submit.php");
     exit;
-
 }
+
+
+// 답안 저장 및 페이지 이동 처리
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $current = (int)$_SESSION['exam_current'];
+
+    if ($current < 0 || $current >= $total) {
+        $_SESSION['exam_current'] = 0;
+        $current = 0;
+    }
+
+    $current_question_id =
+        (int)$_SESSION['exam_ids'][$current];
+
+
+    // 현재 선택한 답 저장
+    if (isset($_POST['answer'])) {
+
+        $answer = (int)$_POST['answer'];
+
+        if ($answer >= 1 && $answer <= 4) {
+            $_SESSION['exam_answers'][$current_question_id] = $answer;
+        }
+    }
+
+
+    $action = $_POST['action'] ?? '';
+
+
+    // 이전 문제
+    if ($action === 'prev') {
+
+        if ($_SESSION['exam_current'] > 0) {
+            $_SESSION['exam_current']--;
+        }
+
+        header("Location: exam_play.php");
+        exit;
+    }
+
+
+    // 다음 문제
+    if ($action === 'next') {
+
+        if ($_SESSION['exam_current'] < $total - 1) {
+            $_SESSION['exam_current']++;
+        }
+
+        header("Location: exam_play.php");
+        exit;
+    }
+
+
+    // 문제 번호 이동
+    if ($action === 'move') {
+
+        $move_to = isset($_POST['move_to'])
+            ? (int)$_POST['move_to']
+            : -1;
+
+        if ($move_to >= 0 && $move_to < $total) {
+            $_SESSION['exam_current'] = $move_to;
+        }
+
+        header("Location: exam_play.php");
+        exit;
+    }
+
+
+    // 시험 제출
+    if ($action === 'submit') {
+        header("Location: exam_submit.php");
+        exit;
+    }
+
+
+    // 시간 종료 자동 제출
+    if ($action === 'timeout') {
+
+        $_SESSION['exam_time_over'] = true;
+
+        header("Location: exam_submit.php");
+        exit;
+    }
+
+
+    header("Location: exam_play.php");
+    exit;
+}
+
+
+// POST 처리 이후 현재 번호 다시 불러오기
+$current = (int)$_SESSION['exam_current'];
+
+$question_id =
+    (int)$_SESSION['exam_ids'][$current];
+
+$certificate_id =
+    (int)$_SESSION['certificate_id'];
+
+
+// 현재 문제 조회
+$sql = "
+    SELECT
+        q.id,
+        q.question,
+        q.choice1,
+        q.choice2,
+        q.choice3,
+        q.choice4,
+        q.certificate_id,
+        c.name AS certificate_name
+
+    FROM questions q
+
+    INNER JOIN certificates c
+        ON q.certificate_id = c.id
+
+    WHERE q.id = ?
+    AND q.certificate_id = ?
+
+    LIMIT 1
+";
+
+
+$stmt = mysqli_prepare($conn, $sql);
+
+mysqli_stmt_bind_param(
+    $stmt,
+    "ii",
+    $question_id,
+    $certificate_id
+);
+
+mysqli_stmt_execute($stmt);
+
+$result = mysqli_stmt_get_result($stmt);
+
+$question = mysqli_fetch_assoc($result);
+
+
+// 문제가 삭제되었거나 잘못된 경우
+if (!$question) {
+
+    unset($_SESSION['exam_ids']);
+    unset($_SESSION['exam_current']);
+    unset($_SESSION['exam_answers']);
+    unset($_SESSION['exam_start']);
+    unset($_SESSION['certificate_id']);
+
+    exit("
+        시험 문제를 불러올 수 없습니다.
+        <br><br>
+        <a href='exam.php'>시험 목록으로 돌아가기</a>
+    ");
+}
+
+
+$selected =
+    $_SESSION['exam_answers'][$question_id] ?? 0;
+
+
+// 풀이한 문제 수
+$solved_count = 0;
+
+foreach ($_SESSION['exam_ids'] as $exam_question_id) {
+
+    if (
+        isset($_SESSION['exam_answers'][(int)$exam_question_id])
+    ) {
+        $solved_count++;
+    }
+}
+
+
+// POST 처리 시간까지 반영해서 다시 계산
+$elapsed = time() - (int)$_SESSION['exam_start'];
+$remaining = max(0, $limit - $elapsed);
 
 ?>
 
 <!DOCTYPE html>
+
 <html lang="ko">
 
 <head>
 
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-<title>CBT 시험 | CertHub</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-<link rel="stylesheet" href="css/style.css">
+    <title>CBT 시험 | CertHub</title>
 
-<link rel="stylesheet" href="css/exam_play.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/exam_play.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap"
+        rel="stylesheet"
+    >
 
 </head>
 
@@ -200,8 +288,6 @@ if($remaining <= 0){
 <div class="cbt-container">
 
 
-    <!-- 왼쪽 시험 영역 -->
-
     <div class="cbt-main">
 
 
@@ -212,7 +298,11 @@ if($remaining <= 0){
 
                 <span class="cbt-badge">
 
-                    <?= htmlspecialchars($question['certificate_name']) ?>
+                    <?= htmlspecialchars(
+                        $question['certificate_name'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
 
                 </span>
 
@@ -221,44 +311,42 @@ if($remaining <= 0){
                     CBT 시험
                 </h1>
 
-
             </div>
 
-            <div class="timer" id="timer">
 
-                 ⏱ 계산중...
-
+            <div
+                class="timer"
+                id="timer"
+            >
+                ⏱ 계산 중...
             </div>
-            
 
 
         </div>
 
-
-
-
-        <!-- 진행률 -->
 
         <div class="progress-box">
 
 
-            <div>
+            <div class="progress-info">
 
-                문제
+                <span>
+                    문제 <?= $current + 1 ?> / <?= $total ?>
+                </span>
 
-                <?= $current+1 ?>
-
-                /
-
-                <?= $total ?>
+                <span>
+                    풀이 <?= $solved_count ?> / <?= $total ?>
+                </span>
 
             </div>
-
 
 
             <div class="progress">
 
-                <div class="progress-bar" style="width: <?= (($current + 1) / $total) * 100 ?>%;"></div>
+                <div
+                    class="progress-bar"
+                    style="width: <?= (($current + 1) / $total) * 100 ?>%;"
+                ></div>
 
             </div>
 
@@ -266,189 +354,189 @@ if($remaining <= 0){
         </div>
 
 
-
-
-
-        <!-- 문제 -->
-
-        <div class="question-box">
-
-
-            <h2>
-
-            <?= htmlspecialchars($question['question']) ?>
-
-            </h2>
-
-
-        </div>
-
-
-
-
-
-        <!-- 보기 -->
-
-        <form method="post" id="examForm">
-
-
-        <div class="choices">
-
-
-
-            <label class="choice">
-
+        <form
+            method="post"
+            id="examForm"
+        >
 
             <input
-            type="radio"
-            name="answer"
-            value="1"
+                type="hidden"
+                name="action"
+                id="actionInput"
+                value=""
+            >
 
-            <?= $selected==1 ? "checked":"" ?>
-
+            <input
+                type="hidden"
+                name="move_to"
+                id="moveToInput"
+                value=""
             >
 
 
-            <span>
+            <div class="question-box">
 
-            ① <?= htmlspecialchars($question['choice1']) ?>
+                <span class="question-number">
+                    Question <?= $current + 1 ?>
+                </span>
 
-            </span>
+                <h2>
 
+                    <?= nl2br(
+                        htmlspecialchars(
+                            $question['question'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        )
+                    ) ?>
 
-            </label>
+                </h2>
 
+            </div>
 
 
+            <div class="choices">
 
-            <label class="choice">
 
+                <label class="choice">
 
-            <input
-            type="radio"
-            name="answer"
-            value="2"
+                    <input
+                        type="radio"
+                        name="answer"
+                        value="1"
+                        <?= $selected === 1 ? 'checked' : '' ?>
+                    >
 
-            <?= $selected==2 ? "checked":"" ?>
+                    <span>
 
-            >
+                        <strong>①</strong>
 
+                        <?= htmlspecialchars(
+                            $question['choice1'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
 
-            <span>
+                    </span>
 
-            ② <?= htmlspecialchars($question['choice2']) ?>
+                </label>
 
-            </span>
 
+                <label class="choice">
 
-            </label>
+                    <input
+                        type="radio"
+                        name="answer"
+                        value="2"
+                        <?= $selected === 2 ? 'checked' : '' ?>
+                    >
 
+                    <span>
 
+                        <strong>②</strong>
 
+                        <?= htmlspecialchars(
+                            $question['choice2'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
 
-            <label class="choice">
+                    </span>
 
+                </label>
 
-            <input
-            type="radio"
-            name="answer"
-            value="3"
 
-            <?= $selected==3 ? "checked":"" ?>
+                <label class="choice">
 
-            >
+                    <input
+                        type="radio"
+                        name="answer"
+                        value="3"
+                        <?= $selected === 3 ? 'checked' : '' ?>
+                    >
 
+                    <span>
 
-            <span>
+                        <strong>③</strong>
 
-            ③ <?= htmlspecialchars($question['choice3']) ?>
+                        <?= htmlspecialchars(
+                            $question['choice3'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
 
-            </span>
+                    </span>
 
+                </label>
 
-            </label>
 
+                <label class="choice">
 
+                    <input
+                        type="radio"
+                        name="answer"
+                        value="4"
+                        <?= $selected === 4 ? 'checked' : '' ?>
+                    >
 
+                    <span>
 
+                        <strong>④</strong>
 
-            <label class="choice">
+                        <?= htmlspecialchars(
+                            $question['choice4'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
 
+                    </span>
 
-            <input
-            type="radio"
-            name="answer"
-            value="4"
+                </label>
 
-            <?= $selected==4 ? "checked":"" ?>
 
-            >
+            </div>
 
 
-            <span>
+            <div class="cbt-buttons">
 
-            ④ <?= htmlspecialchars($question['choice4']) ?>
 
-            </span>
+                <?php if ($current > 0): ?>
 
+                    <button
+                        type="submit"
+                        class="prev"
+                        onclick="setAction('prev')"
+                    >
+                        ← 이전
+                    </button>
 
-            </label>
+                <?php endif; ?>
 
 
+                <?php if ($current < $total - 1): ?>
 
-        </div>
+                    <button
+                        type="submit"
+                        class="next"
+                        onclick="setAction('next')"
+                    >
+                        다음 문제 →
+                    </button>
 
+                <?php else: ?>
 
+                    <button
+                        type="button"
+                        class="next submit-btn"
+                        onclick="submitExam()"
+                    >
+                        시험 제출
+                    </button>
 
+                <?php endif; ?>
 
 
-        <!-- 버튼 -->
-
-
-        <div class="cbt-buttons">
-
-
-            <?php if($current>0){ ?>
-
-            <button
-            class="prev"
-            name="prev">
-
-                ← 이전
-
-            </button>
-
-
-            <?php } ?>
-
-
-
-
-            <button
-            class="next"
-            name="next">
-
-
-                <?=
-
-                ($current==$total-1)
-
-                ?
-
-                "시험 제출"
-
-                :
-
-                "다음 문제 →"
-
-                ?>
-
-
-            </button>
-
-
-        </div>
-
+            </div>
 
 
         </form>
@@ -457,135 +545,245 @@ if($remaining <= 0){
     </div>
 
 
-
-
-
-
-    <!-- 오른쪽 문제 번호 -->
-
-    <div class="question-nav">
+    <aside class="question-nav">
 
 
         <h3>
-
-        문제 번호
-
+            문제 번호
         </h3>
 
+
+        <div class="question-summary">
+
+            <span>
+                완료 <?= $solved_count ?>
+            </span>
+
+            <span>
+                미완료 <?= $total - $solved_count ?>
+            </span>
+
+        </div>
 
 
         <div class="number-grid">
 
 
-        <?php for($i=0;$i<$total;$i++){ ?>
+            <?php for ($i = 0; $i < $total; $i++): ?>
 
 
-            <?php
+                <?php
 
-            $class="number";
+                $class = "number";
 
+                if ($i === $current) {
+                    $class .= " active";
+                }
 
-            if($i==$current){
+                $nav_question_id =
+                    (int)$_SESSION['exam_ids'][$i];
 
-                $class.=" active";
+                if (
+                    isset(
+                        $_SESSION['exam_answers'][$nav_question_id]
+                    )
+                ) {
+                    $class .= " solved";
+                } else {
+                    $class .= " unsolved";
+                }
 
-            }
-
-
-            $qid=$_SESSION['exam_ids'][$i];
-
-
-            if(isset($_SESSION['exam_answers'][$qid])){
-
-                $class.=" solved";
-
-            }
-
-
-            ?>
-
+                ?>
 
 
-            <a
-
-            href="exam_play.php?q=<?= $i ?>"
-
-            class="<?= $class ?>">
-
-
-                <?= $i+1 ?>
-
-
-            </a>
+                <button
+                    type="button"
+                    class="<?= $class ?>"
+                    onclick="moveQuestion(<?= $i ?>)"
+                    aria-label="<?= $i + 1 ?>번 문제로 이동"
+                >
+                    <?= $i + 1 ?>
+                </button>
 
 
-
-        <?php } ?>
-
+            <?php endfor; ?>
 
 
         </div>
 
 
+        <div class="nav-guide">
 
-    </div>
+            <p>
+                <span class="guide-dot active-dot"></span>
+                현재 문제
+            </p>
 
+            <p>
+                <span class="guide-dot solved-dot"></span>
+                풀이 완료
+            </p>
+
+            <p>
+                <span class="guide-dot unsolved-dot"></span>
+                미풀이
+            </p>
+
+        </div>
+
+
+        <button
+            type="button"
+            class="side-submit-btn"
+            onclick="submitExam()"
+        >
+            시험 제출
+        </button>
+
+
+    </aside>
 
 
 </div>
 
 
-
 <?php include "includes/footer.php"; ?>
+
 
 <script>
 
-let examTime = <?= $remaining ?>;
-
-
+const examForm = document.getElementById("examForm");
+const actionInput = document.getElementById("actionInput");
+const moveToInput = document.getElementById("moveToInput");
 const timer = document.getElementById("timer");
 
+let examTime = <?= (int)$remaining ?>;
+let timerInterval = null;
+let examSubmitted = false;
 
 
-function updateTimer(){
+function setAction(action) {
+    actionInput.value = action;
+}
 
 
-    let min = Math.floor(examTime / 60);
+function moveQuestion(questionIndex) {
 
-    let sec = examTime % 60;
+    if (examSubmitted) {
+        return;
+    }
 
+    actionInput.value = "move";
+    moveToInput.value = questionIndex;
 
-    min = String(min).padStart(2,"0");
-
-    sec = String(sec).padStart(2,"0");
-
-
-    timer.innerHTML = 
-    "⏱ " + min + ":" + sec;
-
+    examForm.submit();
+}
 
 
-    if(examTime <= 0){
+function submitExam() {
 
-        location.href="exam_submit.php";
+    if (examSubmitted) {
+        return;
+    }
+
+    const confirmed = confirm(
+        "시험을 제출하시겠습니까?\n제출 후에는 답안을 수정할 수 없습니다."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    examSubmitted = true;
+    actionInput.value = "submit";
+
+    examForm.submit();
+}
+
+
+function submitByTimeout() {
+
+    if (examSubmitted) {
+        return;
+    }
+
+    examSubmitted = true;
+    actionInput.value = "timeout";
+
+    examForm.submit();
+}
+
+
+function updateTimer() {
+
+    if (examTime <= 0) {
+
+        timer.textContent = "⏱ 00:00";
+        timer.classList.add("time-over");
+
+        clearInterval(timerInterval);
+
+        alert(
+            "시험 시간이 종료되었습니다.\n현재 답안까지 저장한 후 자동 제출합니다."
+        );
+
+        submitByTimeout();
 
         return;
+    }
 
+
+    const minutes = Math.floor(examTime / 60);
+    const seconds = examTime % 60;
+
+    const minuteText =
+        String(minutes).padStart(2, "0");
+
+    const secondText =
+        String(seconds).padStart(2, "0");
+
+
+    timer.textContent =
+        "⏱ " + minuteText + ":" + secondText;
+
+
+    if (examTime <= 300) {
+        timer.classList.add("warning");
     }
 
 
     examTime--;
-
 }
 
 
 updateTimer();
 
+timerInterval = setInterval(
+    updateTimer,
+    1000
+);
 
-setInterval(updateTimer,1000);
 
+// 시험 도중 새로고침·페이지 이탈 경고
+window.addEventListener("beforeunload", function (event) {
+
+    if (examSubmitted) {
+        return;
+    }
+
+    event.preventDefault();
+    event.returnValue = "";
+});
+
+
+// 정상적인 폼 이동은 경고하지 않음
+examForm.addEventListener("submit", function () {
+    examSubmitted = true;
+});
 
 </script>
+
+
 </body>
 
 </html>

@@ -186,3 +186,174 @@ body{
     }
 
 }
+
+.progress-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 10px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.question-number {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.choice span strong {
+    margin-right: 7px;
+}
+
+.question-nav button.number {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.question-summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.number.unsolved {
+    border: 1px solid #dbe3ed;
+    background: #ffffff;
+    color: #64748b;
+}
+
+.number.solved {
+    border: 1px solid #bbf7d0;
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.number.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.nav-guide {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.nav-guide p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.guide-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.active-dot {
+    background: #2563eb;
+}
+
+.solved-dot {
+    background: #22c55e;
+}
+
+.unsolved-dot {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+}
+
+.side-submit-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #111827;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.side-submit-btn:hover {
+    background: #dc2626;
+}
+
+.timer.warning {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.timer.time-over {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.submit-btn {
+    background: #dc2626;
+}
+
+.submit-btn:hover {
+    background: #b91c1c;
+}
+/* 문제 번호 영역 정렬 수정 */
+
+.question-nav {
+    width: 300px;
+    min-width: 300px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.number-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+}
+
+.question-nav .number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+
+    border-radius: 10px;
+    box-sizing: border-box;
+
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+}

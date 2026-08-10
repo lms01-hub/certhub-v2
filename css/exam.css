@@ -318,3 +318,41 @@ body{
     }
 
 }
+
+.admin-exam-menu{
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    margin-bottom:25px;
+
+}
+
+
+.admin-exam-menu a{
+
+    text-decoration:none;
+
+    background:#111827;
+
+    color:white;
+
+    padding:14px 24px;
+
+    border-radius:14px;
+
+    font-weight:700;
+
+    transition:.25s;
+
+}
+
+
+.admin-exam-menu a:hover{
+
+    background:#2563eb;
+
+    transform:translateY(-2px);
+
+}
