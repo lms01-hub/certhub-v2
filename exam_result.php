@@ -18,6 +18,9 @@ if (!isset($_SESSION['result_score'])) {
 
 
 // 결과 값
+$previous_level = $_SESSION['result_previous_level'] ?? 1;
+$current_level = $_SESSION['result_current_level'] ?? 1;
+$is_level_up = $_SESSION['result_level_up'] ?? false;
 $score = (int)($_SESSION['result_score'] ?? 0);
 
 $correct = (int)($_SESSION['result_correct'] ?? 0);
@@ -262,7 +265,37 @@ $result_message = $is_passed
 
 
         </div>
+            </div>
 
+
+    <?php if ($is_level_up): ?>
+
+        <div class="level-up-box">
+
+            <span class="level-up-label">
+                LEVEL UP!
+            </span>
+
+            <strong class="level-up-level">
+
+                Lv. <?= (int)$previous_level ?>
+
+                <span>→</span>
+
+                Lv. <?= (int)$current_level ?>
+
+            </strong>
+
+            <p>
+                새로운 레벨에 도달했습니다! 🎉
+            </p>
+
+        </div>
+
+    <?php endif; ?>
+
+
+    <div class="result-summary">    
 
         <div class="result-summary">
 

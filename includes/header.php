@@ -14,11 +14,11 @@ if (session_status() === PHP_SESSION_NONE) {
 
         <a href="home.php">🏠홈</a>
 
-        <a href="#">📚자격증</a>
+        <a href="certificate.php">📚자격증</a>
 
         <a href="exam.php">🎯CBT</a>
 
-        <a href="#">💼취업정보</a>
+        <a href="information.php">💼취업정보</a>
 
         <a href="ranking.php">🏆랭킹</a>
 

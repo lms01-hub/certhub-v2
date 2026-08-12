@@ -327,3 +327,58 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ========================================
+   Level Up
+======================================== */
+
+.level-up-box {
+    margin-top: 24px;
+    padding: 26px 20px;
+    border: 1px solid #dfe5ff;
+    border-radius: 18px;
+    background: linear-gradient(
+        135deg,
+        #eef2ff,
+        #f8faff
+    );
+    text-align: center;
+}
+
+.level-up-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #3155d9;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.level-up-level {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    color: #172033;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.level-up-level span {
+    color: #6b7df4;
+}
+
+.level-up-box p {
+    margin: 9px 0 0;
+    color: #7b8498;
+    font-size: 14px;
+}
+
+@media (max-width: 640px) {
+
+    .level-up-level {
+        font-size: 23px;
+    }
+
+}

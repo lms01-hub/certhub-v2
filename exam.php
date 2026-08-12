@@ -16,13 +16,117 @@ if(!isset($_SESSION['user_id'])){
 // 자격증 목록 가져오기
 
 $sql = "
-SELECT *
-FROM certificates
-ORDER BY id
+    SELECT
+        d.id AS department_id,
+        d.name AS department_name,
+        d.icon AS department_icon,
+
+        c.id AS certificate_id,
+        c.name AS certificate_name,
+        c.description,
+        c.difficulty
+
+    FROM department_certificates dc
+
+    JOIN departments d
+        ON dc.department_id = d.id
+
+    JOIN certificates c
+        ON dc.certificate_id = c.id
+
+    ORDER BY
+        d.id ASC,
+        c.id ASC
 ";
+$selectedCertificateId =
+    isset($_GET['certificate_id'])
+        ? (int)$_GET['certificate_id']
+        : 0;
+
+$result = mysqli_query($conn, $sql);
+
+$departmentGroups = [];
+
+if ($result) {
+
+    while ($row = mysqli_fetch_assoc($result)) {
+
+        $departmentId =
+            (int)$row['department_id'];
+
+        if (!isset($departmentGroups[$departmentId])) {
+
+            $departmentGroups[$departmentId] = [
+                'icon' => $row['department_icon'],
+                'name' => $row['department_name'],
+                'certificates' => []
+            ];
+        }
+
+        $departmentGroups[$departmentId]['certificates'][] = [
+
+            'id' =>
+                (int)$row['certificate_id'],
+
+            'name' =>
+                $row['certificate_name'],
+
+            'description' =>
+                $row['description'],
+
+            'difficulty' =>
+                $row['difficulty']
+        ];
+    }
+}
 
 
-$result = mysqli_query($conn,$sql);
+/*
+ * =========================================
+ * 선택 학과
+ *
+ * 기본값 = 정보통신과(id 1)
+ * =========================================
+ */
+
+$selectedDepartmentId =
+    isset($_GET['department_id'])
+        ? (int)$_GET['department_id']
+        : 1;
+
+
+/*
+ * 없는 학과 번호가 들어오면
+ * 정보통신과로 복구
+ */
+if (!isset(
+    $departmentGroups[
+        $selectedDepartmentId
+    ]
+)) {
+
+    $selectedDepartmentId = 1;
+}
+
+
+/*
+ * 정보통신과 데이터도 없는 경우
+ * 첫 번째 학과 선택
+ */
+if (
+    !isset(
+        $departmentGroups[
+            $selectedDepartmentId
+        ]
+    )
+    && !empty($departmentGroups)
+) {
+
+    $selectedDepartmentId =
+        (int)array_key_first(
+            $departmentGroups
+        );
+}
 
 
 ?>
@@ -62,212 +166,418 @@ $result = mysqli_query($conn,$sql);
 
 
 
-    <!-- Hero -->
+   <!-- Hero -->
 
-    <section class="exam-hero">
+<section class="exam-hero">
 
+    <div class="exam-badge-main">
+        🚀 CERT HUB CBT CENTER
+    </div>
 
-        <div class="exam-badge-main">
+    <h1>
+        실전처럼 풀고,<br>
+        자격증에 도전하세요.
+    </h1>
 
-            🚀 CERT HUB CBT CENTER
+    <p>
+        실제 시험 환경과 비슷한 CBT 시스템으로<br>
+        나의 실력을 확인하고 성장하세요.
+    </p>
 
-        </div>
-
-
-
-        <h1>
-
-            실전처럼 풀고,<br>
-            자격증에 도전하세요.
-
-        </h1>
-
-
-
-        <p>
-
-            실제 시험 환경과 비슷한 CBT 시스템으로<br>
-            나의 실력을 확인하고 성장하세요.
-
-        </p>
+</section>
 
 
-
-    </section>
-
-
-
-    <?php if (
+<?php if (
     isset($_SESSION['role'])
     && $_SESSION['role'] === 'admin'
 ): ?>
 
-<div class="admin-exam-menu">
-
-    <a href="admin/questions.php">
-        ⚙ 관리자 문제 관리
-    </a>
-
-</div>
+    <a
+    href="admin/questions.php"
+    class="admin-manage-btn"
+>
+    ⚙ 관리자 문제 관리
+</a>
 
 <?php endif; ?>
 
 
+<section class="exam-section">
 
-    <!-- 시험 카드 영역 -->
+    <div class="section-header">
 
-    <section class="exam-section">
-
-
-        <div class="section-header">
-
-
-            <h2>
-
+        <h2>
             🎯 시험 선택
+        </h2>
 
-            </h2>
+        <p>
+            학과를 선택하면 추천 자격증을 확인할 수 있습니다.
+        </p>
 
-
-            <p>
-
-            원하는 자격증 시험을 선택하세요.
-
-            </p>
+    </div>
 
 
-        </div>
+    <!-- ==============================
+         학과 선택
+    =============================== -->
+
+    <div class="department-cbt-selector">
+
+        <?php foreach ($departmentGroups as $departmentId => $department): ?>
+
+            <button
+                type="button"
+                class="department-cbt-card <?= (int)$departmentId === $selectedDepartmentId
+                    ? 'active'
+                    : ''
+                ?>"
+                data-department="<?= (int)$departmentId ?>"
+            >
+
+                <span class="department-cbt-icon">
+
+                    <?= htmlspecialchars(
+                        $department['icon'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
+
+                </span>
+
+
+                <strong>
+
+                    <?= htmlspecialchars(
+                        $department['name'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
+
+                </strong>
+
+
+                <small>
+                    추천 자격증
+                    <?= count($department['certificates']) ?>개
+                </small>
+
+            </button>
+
+        <?php endforeach; ?>
+
+    </div>
 
 
 
+    <!-- ==============================
+         학과별 자격증
+    =============================== -->
+
+    <?php foreach ($departmentGroups as $departmentId => $department): ?>
+
+        <div
+            class="department-exam-panel <?= (int)$departmentId === $selectedDepartmentId
+                ? 'active'
+                : ''
+            ?>"
+            data-panel="<?= (int)$departmentId ?>"
+        >
+
+            <div class="selected-department-heading">
+
+                <div>
+
+                    <span class="selected-department-icon">
+
+                        <?= htmlspecialchars(
+                            $department['icon'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
+
+                    </span>
 
 
-        <div class="exam-grid">
+                    <div>
 
+                        <span class="selected-department-label">
+                            RECOMMENDED CERTIFICATES
+                        </span>
 
+                        <h2>
 
-        <?php while($cert=mysqli_fetch_assoc($result)){ ?>
+                            <?= htmlspecialchars(
+                                $department['name'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
 
+                            추천 자격증
 
+                        </h2>
 
-            <div class="exam-card">
-
-
-                <div class="exam-icon">
-
-                    📚
+                    </div>
 
                 </div>
 
 
+                <span class="selected-department-count">
 
-                <h2>
+                    <?= count(
+                        $department['certificates']
+                    ) ?>개
 
-                    <?= htmlspecialchars($cert['name']) ?>
+                </span>
 
-                </h2>
-
-
-
-                <p class="exam-description">
-
-
-                    <?= htmlspecialchars($cert['description']) ?>
-
-
-                </p>
+            </div>
 
 
 
+            <div class="exam-grid">
 
-                <div class="exam-info">
-
-
-                    <span class="exam-badge">
-
-                        ⭐ 
-                        <?= htmlspecialchars($cert['difficulty']) ?>
-
-                    </span>
+                <?php foreach (
+                    $department['certificates']
+                    as $cert
+                ): ?>
 
 
+                    <div
+                        class="exam-card <?= $cert['id'] === $selectedCertificateId
+                            && (int)$departmentId === $selectedDepartmentId
+                                ? 'selected-exam-card'
+                                : ''
+                        ?>"
+                        id="certificate-<?= (int)$departmentId ?>-<?= (int)$cert['id'] ?>"
+                    >
 
-                    <span class="exam-badge">
-
-                        📝 20문제
-
-                    </span>
-
-
-
-                    <span class="exam-badge">
-
-                        ⏱ 30분
-
-                    </span>
+                        <div class="exam-icon">
+                            📚
+                        </div>
 
 
-                </div>
+                        <h3>
+
+                            <?= htmlspecialchars(
+                                $cert['name'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+
+                        </h3>
 
 
+                        <p class="exam-description">
+
+                            <?= htmlspecialchars(
+                                $cert['description'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+
+                        </p>
 
 
-<div class="exam-footer">
+                        <div class="exam-info">
 
-    <form action="exam_start.php" method="post">
+                            <span class="exam-badge">
 
-        <input
-            type="hidden"
-            name="certificate_id"
-            value="<?= $cert['id'] ?>">
+                                ⭐
+                                <?= htmlspecialchars(
+                                    $cert['difficulty'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
 
-        <button class="exam-start-btn">
-
-            🚀 시험 시작하기
-
-        </button>
-
-    </form>
-
-    <a
-        href="wrong_note.php?certificate_id=<?= $cert['id'] ?>"
-        class="wrong-btn">
-
-        📒 오답노트
-
-    </a>
-
-</div>
+                            </span>
 
 
-                
-</div>
+                            <span class="exam-badge">
+                                📝 20문제
+                            </span>
 
 
-          
+                            <span class="exam-badge">
+                                ⏱ 30분
+                            </span>
+
+                        </div>
 
 
+                        <form
+                            action="exam_start.php"
+                            method="post"
+                        >
 
-        <?php } ?>
+                            <input
+                                type="hidden"
+                                name="certificate_id"
+                                value="<?= (int)$cert['id'] ?>"
+                            >
 
+                            <button
+                                type="submit"
+                                class="exam-start-btn"
+                            >
+                                🚀 시험 시작하기
+                            </button>
+
+                        </form>
+
+
+                        <a
+                            href="wrong_note.php?certificate_id=<?= (int)$cert['id'] ?>"
+                            class="wrong-btn"
+                        >
+                            📒 오답노트
+                        </a>
+
+                    </div>
+
+                <?php endforeach; ?>
+
+            </div>
 
         </div>
-        
 
+    <?php endforeach; ?>
 
-
-    </section>
-
-
-
-
-</div>
-
-
-
-
+</section>
 <?php include "includes/footer.php"; ?>
 
+
+<script>
+
+document.addEventListener(
+    'DOMContentLoaded',
+    function () {
+
+        const departmentButtons =
+            document.querySelectorAll(
+                '.department-cbt-card'
+            );
+
+        const departmentPanels =
+            document.querySelectorAll(
+                '.department-exam-panel'
+            );
+
+
+        /*
+         * =================================
+         * 학과 선택 버튼
+         * =================================
+         */
+
+        departmentButtons.forEach(
+            function (button) {
+
+                button.addEventListener(
+                    'click',
+                    function () {
+
+                        const departmentId =
+                            this.dataset.department;
+
+
+                        /*
+                         * 모든 학과 버튼 선택 해제
+                         */
+                        departmentButtons.forEach(
+                            function (item) {
+
+                                item.classList.remove(
+                                    'active'
+                                );
+
+                            }
+                        );
+
+
+                        /*
+                         * 모든 자격증 패널 숨기기
+                         */
+                        departmentPanels.forEach(
+                            function (panel) {
+
+                                panel.classList.remove(
+                                    'active'
+                                );
+
+                            }
+                        );
+
+
+                        /*
+                         * 클릭한 학과 버튼 활성화
+                         */
+                        this.classList.add(
+                            'active'
+                        );
+
+
+                        /*
+                         * 선택 학과 자격증 패널 표시
+                         */
+                        const targetPanel =
+                            document.querySelector(
+                                '.department-exam-panel[data-panel="' +
+                                departmentId +
+                                '"]'
+                            );
+
+
+                        if (targetPanel) {
+
+                            targetPanel.classList.add(
+                                'active'
+                            );
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+
+        /*
+         * =================================
+         * 정보 페이지에서 넘어온 경우
+         * 해당 자격증으로 자동 이동
+         * =================================
+         */
+
+        <?php if ($selectedCertificateId > 0): ?>
+
+        const selectedCertificate =
+            document.getElementById(
+                'certificate-<?= (int)$selectedDepartmentId ?>-<?= (int)$selectedCertificateId ?>'
+            );
+
+
+        if (selectedCertificate) {
+
+            setTimeout(
+                function () {
+
+                    selectedCertificate.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+
+                },
+                200
+            );
+
+        }
+
+        <?php endif; ?>
+
+    }
+);
+
+</script>
 
 
 </body>
