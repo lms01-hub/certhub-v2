@@ -6771,3 +6771,1119 @@ background:#edf2f7;
     }
 
 }
+
+/* ========================================
+   Global Header
+======================================== */
+
+.site-header {
+    position: sticky;
+    top: 0;
+
+    z-index: 1000;
+
+    width: 100%;
+
+    border-bottom:
+        1px solid
+        rgba(226, 231, 240, 0.9);
+
+    background:
+        rgba(255, 255, 255, 0.94);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+
+.site-header-inner {
+    display: flex;
+    align-items: center;
+
+    width: min(
+        1200px,
+        calc(100% - 40px)
+    );
+
+    min-height: 72px;
+
+    margin: 0 auto;
+}
+
+
+/* Logo */
+
+.site-logo {
+    flex-shrink: 0;
+
+    color: #18223a;
+
+    font-size: 24px;
+    font-weight: 900;
+
+    letter-spacing: -0.8px;
+
+    text-decoration: none;
+}
+
+
+.site-logo span {
+    color: #3155d9;
+}
+
+
+/* Navigation */
+
+.site-nav {
+    display: flex;
+    align-items: center;
+
+    gap: 4px;
+
+    margin-left: 42px;
+}
+
+
+.site-nav > a {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 10px 12px;
+
+    border-radius: 10px;
+
+    color: #667085;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    white-space: nowrap;
+
+    transition:
+        color 0.2s ease,
+        background 0.2s ease;
+}
+
+
+.site-nav > a span {
+    font-size: 13px;
+}
+
+
+.site-nav > a:hover {
+    color: #3155d9;
+
+    background: #f3f5ff;
+}
+
+
+.site-nav > a.active {
+    color: #3155d9;
+
+    background: #edf1ff;
+}
+
+
+.site-nav > a.active::after {
+    position: absolute;
+
+    content: "";
+
+    left: 15px;
+    right: 15px;
+    bottom: -11px;
+
+    height: 2px;
+
+    border-radius: 999px;
+
+    background: #3155d9;
+}
+
+
+/* User */
+
+.site-user {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    margin-left: auto;
+}
+
+
+.site-user-profile {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color: #626d81;
+
+    font-size: 12px;
+}
+
+
+.site-user-profile strong {
+    color: #263147;
+
+    font-size: 13px;
+}
+
+
+.site-user-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 11px;
+
+    background: #f1f4ff;
+}
+
+
+.site-logout-btn {
+    padding: 8px 11px;
+
+    border: 1px solid #e0e5ed;
+    border-radius: 9px;
+
+    color: #7a8496;
+    background: #ffffff;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: 0.2s ease;
+}
+
+
+.site-logout-btn:hover {
+    color: #d14343;
+
+    border-color: #f1caca;
+
+    background: #fff6f6;
+}
+
+
+/* Mobile menu */
+
+.mobile-menu-btn {
+    display: none;
+
+    width: 42px;
+    height: 42px;
+
+    margin-left: auto;
+    padding: 0;
+
+    border: 1px solid #e2e7ef;
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    cursor: pointer;
+}
+
+
+.mobile-menu-btn span {
+    display: block;
+
+    width: 18px;
+    height: 2px;
+
+    margin: 4px auto;
+
+    border-radius: 999px;
+
+    background: #3d475a;
+
+    transition: 0.25s ease;
+}
+
+
+.mobile-user-area {
+    display: none;
+}
+
+
+/* ========================================
+   Footer
+======================================== */
+
+.site-footer {
+    margin-top: 90px;
+
+    border-top:
+        1px solid
+        #e5e9f1;
+
+    background: #ffffff;
+}
+
+
+.site-footer-inner {
+    width: min(
+        1200px,
+        calc(100% - 40px)
+    );
+
+    margin: 0 auto;
+}
+
+
+.footer-main {
+    display: flex;
+    justify-content: space-between;
+
+    gap: 70px;
+
+    padding: 58px 0 45px;
+}
+
+
+.footer-brand {
+    max-width: 280px;
+}
+
+
+.footer-logo {
+    display: inline-block;
+
+    margin-bottom: 14px;
+
+    color: #18223a;
+
+    font-size: 25px;
+    font-weight: 900;
+
+    letter-spacing: -0.8px;
+
+    text-decoration: none;
+}
+
+
+.footer-logo span {
+    color: #3155d9;
+}
+
+
+.footer-brand p {
+    margin: 0;
+
+    color: #8a94a6;
+
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+.footer-links {
+    display: flex;
+
+    gap: 75px;
+}
+
+
+.footer-links > div {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 90px;
+
+    gap: 10px;
+}
+
+
+.footer-links strong {
+    margin-bottom: 3px;
+
+    color: #283348;
+
+    font-size: 12px;
+    font-weight: 900;
+}
+
+
+.footer-links a {
+    color: #858fa1;
+
+    font-size: 12px;
+
+    text-decoration: none;
+
+    transition: 0.2s ease;
+}
+
+
+.footer-links a:hover {
+    color: #3155d9;
+}
+
+
+.footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 65px;
+
+    border-top:
+        1px solid
+        #edf0f5;
+
+    color: #a1a9b7;
+
+    font-size: 10px;
+}
+
+
+/* ========================================
+   Tablet
+======================================== */
+
+@media (max-width: 1050px) {
+
+    .site-nav {
+        gap: 1px;
+
+        margin-left: 20px;
+    }
+
+
+    .site-nav > a {
+        padding:
+            9px 8px;
+
+        font-size: 12px;
+    }
+
+
+    .site-user-profile {
+        display: none;
+    }
+
+}
+
+
+/* ========================================
+   Mobile Header
+======================================== */
+
+@media (max-width: 800px) {
+
+    .site-header-inner {
+        width:
+            min(
+                100% - 28px,
+                1200px
+            );
+
+        min-height: 64px;
+    }
+
+
+    .site-logo {
+        font-size: 22px;
+    }
+
+
+    .site-user {
+        display: none;
+    }
+
+
+    .mobile-menu-btn {
+        display: block;
+    }
+
+
+    .site-nav {
+        position: absolute;
+
+        top: 64px;
+        left: 14px;
+        right: 14px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 4px;
+
+        margin: 0;
+        padding: 10px;
+
+        border:
+            1px solid
+            #e2e7ef;
+
+        border-radius: 18px;
+
+        background:
+            rgba(
+                255,
+                255,
+                255,
+                0.98
+            );
+
+        box-shadow:
+            0 16px 45px
+            rgba(
+                25,
+                38,
+                66,
+                0.13
+            );
+
+        opacity: 0;
+        visibility: hidden;
+
+        transform:
+            translateY(-8px);
+
+        transition:
+            opacity 0.22s ease,
+            visibility 0.22s ease,
+            transform 0.22s ease;
+    }
+
+
+    .site-nav.open {
+        opacity: 1;
+        visibility: visible;
+
+        transform:
+            translateY(0);
+    }
+
+
+    .site-nav > a {
+        width: 100%;
+
+        box-sizing: border-box;
+
+        padding:
+            13px 14px;
+
+        border-radius: 11px;
+
+        font-size: 13px;
+    }
+
+
+    .site-nav > a.active::after {
+        display: none;
+    }
+
+
+    .site-nav > a.active {
+        background: #edf1ff;
+    }
+
+
+    .mobile-user-area {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 12px;
+
+        margin-top: 6px;
+        padding:
+            13px 10px 5px;
+
+        border-top:
+            1px solid
+            #edf0f5;
+    }
+
+
+    .mobile-user-info {
+        display: flex;
+        align-items: center;
+
+        gap: 4px;
+
+        color: #7a8495;
+
+        font-size: 11px;
+    }
+
+
+    .mobile-user-info strong {
+        color: #293449;
+
+        font-size: 12px;
+    }
+
+
+    .mobile-logout-btn {
+        padding:
+            8px 11px;
+
+        border-radius: 9px;
+
+        color: #be4b4b;
+        background: #fff2f2;
+
+        font-size: 10px;
+        font-weight: 800;
+
+        text-decoration: none;
+    }
+
+
+    /* Hamburger animation */
+
+    .mobile-menu-btn.active
+    span:nth-child(1) {
+        transform:
+            translateY(6px)
+            rotate(45deg);
+    }
+
+
+    .mobile-menu-btn.active
+    span:nth-child(2) {
+        opacity: 0;
+    }
+
+
+    .mobile-menu-btn.active
+    span:nth-child(3) {
+        transform:
+            translateY(-6px)
+            rotate(-45deg);
+    }
+
+
+    /* Footer */
+
+    .footer-main {
+        flex-direction: column;
+
+        gap: 38px;
+
+        padding:
+            42px 0 35px;
+    }
+
+
+    .footer-links {
+        display: grid;
+
+        grid-template-columns:
+            repeat(
+                3,
+                minmax(0, 1fr)
+            );
+
+        gap: 20px;
+    }
+
+}
+
+
+/* ========================================
+   Small Mobile
+======================================== */
+
+@media (max-width: 520px) {
+
+    .footer-links {
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(0, 1fr)
+            );
+
+        row-gap: 30px;
+    }
+
+
+    .footer-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+
+        justify-content: center;
+
+        gap: 5px;
+    }
+
+}
+
+/* ========================================
+   Global Page Background
+======================================== */
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+
+    background: #f7f9fc;
+
+    color: #172033;
+
+    font-family:
+        'Noto Sans KR',
+        sans-serif;
+}
+
+
+/* 모든 주요 페이지 동일 배경 */
+
+body,
+.home-body,
+.certificate-list-body,
+.certification-body,
+.information-body,
+.ranking-body,
+.mypage-body,
+.exam-body,
+.wrong-note-body {
+    background: #f7f9fc !important;
+}
+
+/* ========================================
+   Global Main Containers
+======================================== */
+
+main,
+.information-container,
+.ranking-container,
+.mypage-container,
+.certificate-list-container,
+.certification-container {
+    background: transparent;
+}
+
+/* ========================================
+   Global Page Width
+======================================== */
+
+.information-container,
+.ranking-container,
+.mypage-container,
+.certificate-list-container,
+.certification-container {
+
+    width: min(
+        1180px,
+        calc(100% - 40px)
+    );
+
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (max-width: 650px) {
+
+    .information-container,
+    .ranking-container,
+    .mypage-container,
+    .certificate-list-container,
+    .certification-container {
+
+        width: calc(100% - 28px);
+    }
+
+}
+
+/* ========================================
+   Global Card Tone
+======================================== */
+
+.certificate-library-card,
+.certificate-info-card,
+.career-card,
+.certification-detail-card,
+.certification-info-grid article,
+.ranking-card,
+.mypage-card {
+
+    background: #ffffff;
+
+    border-color: #e5eaf3;
+
+    box-shadow:
+        0 8px 25px
+        rgba(28, 42, 70, 0.05);
+}
+
+/* ========================================
+   CertHub Global Page Tone
+======================================== */
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+
+    font-family: "Noto Sans KR", sans-serif;
+
+    color: #172033;
+
+    background: #ffffff;
+}
+
+
+/* 일반 서브페이지 */
+
+.information-body,
+.certificate-list-body,
+.certification-body,
+.ranking-body,
+.mypage-body,
+.exam-body {
+    background: #f7f9fc;
+}
+
+/* ========================================
+   Ranking / MyPage Global Tone
+======================================== */
+
+.ranking-body,
+.mypage-body {
+    background: #f7f9fc;
+}
+
+.ranking-container,
+.mypage-container {
+    width: min(
+        1180px,
+        calc(100% - 40px)
+    );
+
+    margin: 0 auto;
+
+    background: transparent;
+}
+
+@media (max-width: 650px) {
+
+    .ranking-container,
+    .mypage-container {
+        width: calc(100% - 28px);
+    }
+
+}
+/* ========================================
+   Home Responsive Final Fix
+   ======================================== */
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.hero,
+.dashboard,
+.department,
+.job-section,
+.certificate-section {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+/* Slider가 flex item의 최소 콘텐츠 폭 때문에
+   문서 전체를 밀어내지 못하도록 제한 */
+.certificate-slider-wrap,
+.certificate-slider-box,
+.certificate-slider-track {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.certificate-slider-box {
+    overflow: hidden;
+}
+
+@media (max-width: 1000px) {
+
+    .hero {
+        gap: 40px;
+        padding: 70px 40px;
+    }
+
+    .hero-left {
+        min-width: 0;
+    }
+
+    .hero-right {
+        width: 340px;
+        height: 340px;
+        flex-shrink: 0;
+    }
+
+    .main-circle {
+        width: 220px;
+        height: 220px;
+    }
+
+    .dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 55px 40px;
+    }
+
+    .department,
+    .job-section {
+        padding: 65px 40px;
+    }
+
+    .department-grid,
+    .job-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+
+    .hero {
+        display: flex;
+        flex-direction: column;
+
+        gap: 35px;
+
+        width: 100%;
+        padding: 48px 18px 42px;
+
+        overflow: hidden;
+    }
+
+    .hero-left {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .badge {
+        max-width: 100%;
+        padding: 8px 13px;
+
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .hero-left h1 {
+        font-size: 36px;
+        line-height: 1.28;
+
+        word-break: keep-all;
+    }
+
+    .hero-left p {
+        font-size: 15px;
+        line-height: 1.7;
+
+        word-break: keep-all;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+
+        gap: 10px;
+
+        width: 100%;
+        margin-top: 28px;
+    }
+
+    .hero-buttons button {
+        width: 100%;
+
+        margin-top: 0;
+        padding: 14px 18px;
+    }
+
+    .hero-right {
+        width: 100%;
+        max-width: 320px;
+        height: 300px;
+
+        margin: 0 auto;
+
+        flex-shrink: 1;
+    }
+
+    .main-circle {
+        width: 190px;
+        height: 190px;
+    }
+
+    .main-circle h2 {
+        font-size: 42px;
+    }
+
+    .main-circle h3 {
+        font-size: 25px;
+    }
+
+    .floating-card {
+        padding: 10px 13px;
+
+        font-size: 12px;
+    }
+
+    .card1 {
+        left: 0;
+    }
+
+    .card2 {
+        right: 0;
+    }
+
+    .card3 {
+        left: 8px;
+        bottom: 25px;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+
+        gap: 14px;
+
+        width: 100%;
+        margin: 0;
+        padding: 38px 16px;
+    }
+
+    .stat-card {
+        width: 100%;
+        min-width: 0;
+
+        padding: 25px;
+    }
+
+    .stat-card strong {
+        font-size: 30px;
+    }
+
+    .department,
+    .job-section {
+        width: 100%;
+        padding: 55px 16px;
+    }
+
+    .section-title {
+        margin-bottom: 32px;
+    }
+
+    .section-title h2 {
+        font-size: 27px;
+        line-height: 1.35;
+
+        word-break: keep-all;
+    }
+
+    .section-title p {
+        font-size: 14px;
+        line-height: 1.65;
+
+        word-break: keep-all;
+    }
+
+    .department-grid,
+    .job-grid {
+        grid-template-columns: 1fr;
+
+        gap: 16px;
+
+        width: 100%;
+    }
+
+    .department-card,
+    .job-card {
+        width: 100%;
+        min-width: 0;
+
+        padding: 26px;
+    }
+
+    .department-card h3,
+    .job-card h3 {
+        font-size: 21px;
+    }
+
+    .certificate-section {
+        width: 100%;
+        max-width: 100%;
+
+        margin-left: auto;
+        margin-right: auto;
+
+        padding-left: 16px;
+        padding-right: 16px;
+
+        overflow: hidden;
+    }
+
+    .certificate-filter {
+        width: 100%;
+        max-width: 100%;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .certificate-slider-wrap {
+        display: block;
+
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        overflow: hidden;
+    }
+
+    .certificate-slider-box {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        overflow: hidden;
+    }
+
+    .certificate-slider-track {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        gap: 0;
+    }
+
+    .cert-card.modern {
+        width: 100%;
+        min-width: 100%;
+        max-width: 100%;
+
+        flex: 0 0 100%;
+
+        padding: 22px;
+    }
+
+    .cert-desc {
+        min-height: 0;
+    }
+
+    .page-floating-nav {
+        right: 8px;
+    }
+}

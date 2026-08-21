@@ -6,7 +6,10 @@ ini_set('display_errors', 1);
 session_start();
 
 include "db.php";
-
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit;
+}
 
 $current_user_id =
     isset($_SESSION['user_id'])
@@ -131,48 +134,7 @@ while ($row = mysqli_fetch_assoc($result)) {
 <body class="ranking-body">
 
 
-<header class="ranking-header">
-
-    <div class="ranking-header-inner">
-
-        <a
-            href="home.php"
-            class="ranking-logo"
-        >
-            CertHub
-        </a>
-
-
-        <nav class="ranking-nav">
-
-            <a href="home.php">
-                홈
-            </a>
-
-            <a href="exam.php">
-                CBT
-            </a>
-
-            <a href="wrong_note.php">
-                오답노트
-            </a>
-
-            <a
-                href="ranking.php"
-                class="active"
-            >
-                랭킹
-            </a>
-
-            <a href="mypage.php">
-                마이페이지
-            </a>
-
-        </nav>
-
-    </div>
-
-</header>
+<?php include "includes/header.php"; ?>
 
 
 <main class="ranking-container">
@@ -738,7 +700,9 @@ while ($row = mysqli_fetch_assoc($result)) {
 
 </main>
 
+<?php include "includes/footer.php"; ?>
 
+<script src="js/main.js"></script>
 </body>
 
 </html>
