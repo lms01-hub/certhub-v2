@@ -223,72 +223,10 @@ if ($todayStmt) {
 }
 
 
-/* =========================================
-   오늘 목표
-========================================= */
-
-$dailyGoal = 20;
-
-$goalProgress = 0;
-
-if ($dailyGoal > 0) {
-
-    $goalProgress =
-        min(
-            100,
-            ($todayQuestions / $dailyGoal)
-            * 100
-        );
-}
 
 
-/* =========================================
-   최근 CBT 기록
-========================================= */
 
-$recentSql = "
-    SELECT
-        c.name AS certificate_name,
-        e.score
 
-    FROM exams e
-
-    JOIN certificates c
-        ON c.id = e.certificate_id
-
-    WHERE e.user_id = ?
-      AND e.finished_at IS NOT NULL
-
-    ORDER BY
-        e.finished_at DESC
-
-    LIMIT 1
-";
-
-$recentStmt =
-    $conn->prepare(
-        $recentSql
-    );
-
-$recentExam = null;
-
-if ($recentStmt) {
-
-    $recentStmt->bind_param(
-        "i",
-        $userId
-    );
-
-    $recentStmt->execute();
-
-    $recentResult =
-        $recentStmt->get_result();
-
-    $recentExam =
-        $recentResult->fetch_assoc();
-
-    $recentStmt->close();
-}
 /* =========================================
    추천 자격증
 ========================================= */
@@ -1297,82 +1235,7 @@ if ($certificateResult) {
 </section>
 
 
-<!-- ========================================
-     오늘 학습 목표
-========================================= -->
 
-<section class="goal">
-
-
-    <h2>
-        🎯 오늘의 학습 목표
-    </h2>
-
-
-    <div class="progress">
-
-        <div
-            style="width: <?= $goalProgress ?>%;"
-        ></div>
-
-    </div>
-
-
-    <?php if ($todayQuestions >= $dailyGoal): ?>
-
-        <p>
-            🎉 오늘 목표를 달성했습니다!
-            <?= $todayQuestions ?>문제를 풀었어요.
-        </p>
-
-    <?php else: ?>
-
-        <p>
-
-            오늘 <?= $todayQuestions ?>문제 완료 ·
-
-            목표까지
-            <?= $dailyGoal - $todayQuestions ?>문제 남았습니다.
-
-        </p>
-
-    <?php endif; ?>
-
-
-    <div class="hero-buttons">
-
-        <button
-            type="button"
-            onclick="location.href='exam.php'"
-        >
-            문제 풀러 가기
-        </button>
-
-        <?php if ($recentExam): ?>
-
-            <button
-                type="button"
-                class="white-btn"
-                onclick="location.href='mypage.php'"
-            >
-
-                최근 기록:
-                <?= htmlspecialchars(
-                    $recentExam["certificate_name"],
-                    ENT_QUOTES,
-                    "UTF-8"
-                ) ?>
-
-                <?= (int)$recentExam["score"] ?>점
-
-            </button>
-
-        <?php endif; ?>
-
-    </div>
-
-
-</section>
 
 
 

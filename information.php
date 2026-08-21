@@ -663,49 +663,8 @@ function getDifficultyLabel(
 <body class="information-body">
 
 
-<header class="information-header">
 
-    <div class="information-header-inner">
-
-        <a
-            href="home.php"
-            class="information-logo"
-        >
-            CertHub
-        </a>
-
-
-        <nav class="information-nav">
-
-            <a href="home.php">
-                홈
-            </a>
-
-            <a
-                href="information.php"
-                class="active"
-            >
-                자격증
-            </a>
-
-            <a href="exam.php">
-                CBT
-            </a>
-
-            <a href="ranking.php">
-                랭킹
-            </a>
-
-            <a href="mypage.php">
-                마이페이지
-            </a>
-
-        </nav>
-
-    </div>
-
-</header>
-
+<?php include "includes/header.php"; ?>
 
 
 <main class="information-container">
@@ -1209,7 +1168,9 @@ function getDifficultyLabel(
 
 </main>
 
+<?php include "includes/footer.php"; ?>
 
+<script src="js/main.js"></script>
 </body>
 
 </html>

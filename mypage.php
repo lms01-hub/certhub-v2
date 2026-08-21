@@ -762,48 +762,7 @@ $profileLetter =
 <body class="mypage-body">
 
 
-<header class="mypage-header">
-
-    <div class="mypage-header-inner">
-
-        <a
-            href="home.php"
-            class="mypage-logo"
-        >
-            CertHub
-        </a>
-
-
-        <nav class="mypage-nav">
-
-            <a href="home.php">
-                홈
-            </a>
-
-            <a href="exam.php">
-                CBT 시험
-            </a>
-
-            <a href="wrong_note.php">
-                오답노트
-            </a>
-
-            <a href="ranking.php">
-                랭킹
-            </a>
-
-            <a
-                href="mypage.php"
-                class="active"
-            >
-                마이페이지
-            </a>
-
-        </nav>
-
-    </div>
-
-</header>
+<?php include "includes/header.php"; ?>
 
 
 

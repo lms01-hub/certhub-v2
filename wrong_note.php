@@ -2,44 +2,174 @@
 
 session_start();
 
-include "db.php";
+require_once "db.php";
 
 
-// 로그인 확인
+/* =========================================
+   로그인 확인
+========================================= */
+
 if (!isset($_SESSION['user_id'])) {
+
     header("Location: login.php");
     exit;
 }
 
 
-// 자격증 번호 확인
+$userId =
+    (int)$_SESSION['user_id'];
+
+
+/* =========================================
+   CSRF Token
+========================================= */
+
 if (
-    !isset($_GET['certificate_id'])
-    || !is_numeric($_GET['certificate_id'])
+    empty($_SESSION['csrf_token'])
 ) {
-    header("Location: exam.php");
-    exit;
+
+    $_SESSION['csrf_token'] =
+        bin2hex(
+            random_bytes(32)
+        );
 }
 
 
-$user_id = (int)$_SESSION['user_id'];
-$certificate_id = (int)$_GET['certificate_id'];
+$csrfToken =
+    $_SESSION['csrf_token'];
 
 
-if ($certificate_id <= 0) {
-    header("Location: exam.php");
-    exit;
+/* =========================================
+   선택 자격증
+   0 = 전체
+========================================= */
+
+$certificateId =
+    isset($_GET['certificate_id'])
+        ? (int)$_GET['certificate_id']
+        : 0;
+
+
+if ($certificateId < 0) {
+
+    $certificateId = 0;
 }
 
 
-/*
- * 오답 목록 조회
- */
+/* =========================================
+   사용자의 오답 자격증 목록
+========================================= */
+
+$filterSql = "
+    SELECT
+        c.id,
+        c.name,
+        COUNT(wa.id) AS wrong_count
+
+    FROM wrong_answers wa
+
+    INNER JOIN certificates c
+        ON c.id = wa.certificate_id
+
+    WHERE wa.user_id = ?
+
+    GROUP BY
+        c.id,
+        c.name
+
+    ORDER BY
+        c.name ASC
+";
+
+
+$filterStmt =
+    mysqli_prepare(
+        $conn,
+        $filterSql
+    );
+
+
+$wrongCertificates = [];
+
+
+if ($filterStmt) {
+
+    mysqli_stmt_bind_param(
+        $filterStmt,
+        "i",
+        $userId
+    );
+
+    mysqli_stmt_execute(
+        $filterStmt
+    );
+
+    $filterResult =
+        mysqli_stmt_get_result(
+            $filterStmt
+        );
+
+
+    while (
+        $certificate =
+            mysqli_fetch_assoc(
+                $filterResult
+            )
+    ) {
+
+        $wrongCertificates[] =
+            $certificate;
+    }
+
+
+    mysqli_stmt_close(
+        $filterStmt
+    );
+}
+
+
+/* =========================================
+   선택한 자격증명
+========================================= */
+
+$selectedCertificateName =
+    "전체 자격증";
+
+
+if ($certificateId > 0) {
+
+    foreach (
+        $wrongCertificates
+        as $certificate
+    ) {
+
+        if (
+            (int)$certificate['id']
+            ===
+            $certificateId
+        ) {
+
+            $selectedCertificateName =
+                $certificate['name'];
+
+            break;
+        }
+    }
+}
+
+
+/* =========================================
+   오답 목록 조회
+========================================= */
+
 $sql = "
     SELECT
         wa.id AS wrong_answer_id,
+        wa.certificate_id,
         wa.my_answer,
         wa.created_at AS wrong_created_at,
+
+        c.name AS certificate_name,
 
         q.id AS question_id,
         q.question,
@@ -50,45 +180,94 @@ $sql = "
         q.answer,
         q.explanation
 
-    FROM wrong_answers AS wa
+    FROM wrong_answers wa
 
-    INNER JOIN questions AS q
-        ON wa.question_id = q.id
+    INNER JOIN questions q
+        ON q.id = wa.question_id
+
+    INNER JOIN certificates c
+        ON c.id = wa.certificate_id
 
     WHERE wa.user_id = ?
-    AND wa.certificate_id = ?
-
-    ORDER BY wa.created_at DESC
 ";
 
 
-$stmt = mysqli_prepare($conn, $sql);
+if ($certificateId > 0) {
+
+    $sql .= "
+        AND wa.certificate_id = ?
+    ";
+}
+
+
+$sql .= "
+    ORDER BY
+        wa.created_at DESC,
+        wa.id DESC
+";
+
+
+$stmt =
+    mysqli_prepare(
+        $conn,
+        $sql
+    );
+
 
 if (!$stmt) {
-    exit("오답노트 조회 준비 중 오류가 발생했습니다.");
+
+    exit(
+        "오답노트 조회 준비 중 오류가 발생했습니다."
+    );
 }
 
 
-mysqli_stmt_bind_param(
-    $stmt,
-    "ii",
-    $user_id,
-    $certificate_id
-);
+if ($certificateId > 0) {
 
+    mysqli_stmt_bind_param(
+        $stmt,
+        "ii",
+        $userId,
+        $certificateId
+    );
 
-if (!mysqli_stmt_execute($stmt)) {
-    exit("오답노트를 불러오는 중 오류가 발생했습니다.");
+} else {
+
+    mysqli_stmt_bind_param(
+        $stmt,
+        "i",
+        $userId
+    );
 }
 
 
-$result = mysqli_stmt_get_result($stmt);
+if (
+    !mysqli_stmt_execute(
+        $stmt
+    )
+) {
 
-$count = mysqli_num_rows($result);
+    exit(
+        "오답노트를 불러오는 중 오류가 발생했습니다."
+    );
+}
+
+
+$result =
+    mysqli_stmt_get_result(
+        $stmt
+    );
+
+
+$count =
+    mysqli_num_rows(
+        $result
+    );
 
 ?>
 
 <!DOCTYPE html>
+
 <html lang="ko">
 
 <head>
@@ -100,29 +279,62 @@ $count = mysqli_num_rows($result);
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>오답노트 | CertHub</title>
+    <title>
+        오답노트 | CertHub
+    </title>
 
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/wrong_note.css">
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="css/wrong_note.css"
+    >
 
 </head>
 
-<body>
+
+<body class="wrong-note-body">
 
 
-<?php include "includes/header.php"; ?>
+<?php
+include "includes/header.php";
+?>
 
 
 <main class="wrong-container">
-<?php if (isset($_GET['deleted'])): ?>
 
-    <div class="alert-success">
-        오답이 정상적으로 삭제되었습니다.
-    </div>
 
-<?php endif; ?>
+    <!-- =====================================
+         삭제 알림
+    ====================================== -->
+
+    <?php if (
+        isset($_GET['deleted'])
+    ): ?>
+
+        <div class="alert-success">
+
+            <span>
+                ✓
+            </span>
+
+            오답이 정상적으로 삭제되었습니다.
+
+        </div>
+
+    <?php endif; ?>
+
+
+
+    <!-- =====================================
+         Hero
+    ====================================== -->
 
     <section class="wrong-header">
+
 
         <div class="wrong-header-text">
 
@@ -136,7 +348,7 @@ $count = mysqli_num_rows($result);
 
             <p>
                 틀린 문제와 미응답 문제를 다시 확인하고
-                취약한 내용을 복습해보세요.
+                취약한 내용을 집중적으로 복습해보세요.
             </p>
 
         </div>
@@ -145,7 +357,7 @@ $count = mysqli_num_rows($result);
         <div class="wrong-count">
 
             <span>
-                저장된 오답
+                현재 표시
             </span>
 
             <strong>
@@ -158,54 +370,191 @@ $count = mysqli_num_rows($result);
 
         </div>
 
+
     </section>
 
 
+
+    <!-- =====================================
+         Filter Area
+    ====================================== -->
+
+    <section class="wrong-toolbar">
+
+
+        <div class="wrong-toolbar-title">
+
+            <span>
+                CERTIFICATE FILTER
+            </span>
+
+            <strong>
+                <?= htmlspecialchars(
+                    $selectedCertificateName,
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>
+            </strong>
+
+        </div>
+
+
+        <div class="wrong-filter-list">
+
+
+            <a
+                href="wrong_note.php"
+                class="<?= $certificateId === 0
+                    ? 'active'
+                    : ''
+                ?>"
+            >
+                ✨ 전체
+
+                <span>
+                    <?php
+
+                    $totalWrongCount = 0;
+
+                    foreach (
+                        $wrongCertificates
+                        as $certificate
+                    ) {
+
+                        $totalWrongCount +=
+                            (int)$certificate[
+                                'wrong_count'
+                            ];
+                    }
+
+                    ?>
+
+                    <?= number_format(
+                        $totalWrongCount
+                    ) ?>
+
+                </span>
+
+            </a>
+
+
+            <?php foreach (
+                $wrongCertificates
+                as $certificate
+            ): ?>
+
+                <a
+                    href="wrong_note.php?certificate_id=<?= (int)$certificate['id'] ?>"
+                    class="<?= (int)$certificate['id']
+                        === $certificateId
+                            ? 'active'
+                            : ''
+                    ?>"
+                >
+
+                    <?= htmlspecialchars(
+                        $certificate['name'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
+
+                    <span>
+                        <?= number_format(
+                            (int)$certificate[
+                                'wrong_count'
+                            ]
+                        ) ?>
+                    </span>
+
+                </a>
+
+            <?php endforeach; ?>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =====================================
+         Top Actions
+    ====================================== -->
+
     <div class="wrong-actions">
+
 
         <a
             href="exam.php"
             class="wrong-action-primary"
         >
-            다시 시험 보기
+            🎯 CBT 시험 보기
         </a>
 
+
         <a
-            href="home.php"
+            href="mypage.php"
             class="wrong-action-secondary"
         >
-            홈으로
+            ← 마이페이지
         </a>
+
 
     </div>
 
 
+
+    <!-- =====================================
+         Wrong List
+    ====================================== -->
+
     <section class="wrong-list">
 
 
-        <?php if ($count === 0): ?>
+        <?php if (
+            $count === 0
+        ): ?>
+
 
             <div class="empty-box">
+
 
                 <div class="empty-icon">
                     🎉
                 </div>
 
+
                 <h2>
-                    아직 저장된 오답이 없습니다.
+
+                    <?php if (
+                        $certificateId > 0
+                    ): ?>
+
+                        이 자격증에는 저장된 오답이 없습니다.
+
+                    <?php else: ?>
+
+                        아직 저장된 오답이 없습니다.
+
+                    <?php endif; ?>
+
                 </h2>
 
+
                 <p>
-                    시험에 응시한 뒤 틀린 문제를 이곳에서
-                    다시 확인할 수 있습니다.
+                    CBT에서 틀린 문제는 자동으로
+                    오답노트에 저장됩니다.
                 </p>
+
 
                 <a
                     href="exam.php"
                     class="empty-button"
                 >
-                    시험 보러 가기
+                    🎯 CBT 풀러 가기
                 </a>
+
 
             </div>
 
@@ -214,41 +563,92 @@ $count = mysqli_num_rows($result);
 
 
             <?php
-            $question_number = 1;
 
-            while ($row = mysqli_fetch_assoc($result)):
+            $questionNumber = 1;
 
-                $my_answer = (int)$row['my_answer'];
-                $correct_answer = (int)$row['answer'];
+            while (
+                $row =
+                    mysqli_fetch_assoc(
+                        $result
+                    )
+            ):
+
+                $myAnswer =
+                    (int)$row['my_answer'];
+
+                $correctAnswer =
+                    (int)$row['answer'];
+
 
                 $choices = [
-                    1 => $row['choice1'],
-                    2 => $row['choice2'],
-                    3 => $row['choice3'],
-                    4 => $row['choice4']
+
+                    1 =>
+                        $row['choice1'],
+
+                    2 =>
+                        $row['choice2'],
+
+                    3 =>
+                        $row['choice3'],
+
+                    4 =>
+                        $row['choice4']
+
                 ];
 
-                $explanation = trim(
-                    (string)($row['explanation'] ?? '')
-                );
+
+                $explanation =
+                    trim(
+                        (string)(
+                            $row['explanation']
+                            ?? ''
+                        )
+                    );
+
             ?>
 
 
                 <article class="wrong-card">
 
 
+                    <!-- Card Header -->
+
                     <div class="wrong-card-top">
 
-                        <div class="question-number">
-                            문제 <?= $question_number ?>
+
+                        <div class="wrong-card-number-area">
+
+                            <span class="question-number">
+                                문제
+                                <?= $questionNumber ?>
+                            </span>
+
+
+                            <span class="wrong-certificate-name">
+
+                                <?= htmlspecialchars(
+                                    $row[
+                                        'certificate_name'
+                                    ],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>
+
+                            </span>
+
                         </div>
 
-                        <div class="wrong-status">
+
+                        <span class="wrong-status">
                             오답
-                        </div>
+                        </span>
+
 
                     </div>
 
+
+
+                    <!-- Question -->
 
                     <h2 class="question-title">
 
@@ -263,24 +663,35 @@ $count = mysqli_num_rows($result);
                     </h2>
 
 
+
+                    <!-- Summary -->
+
                     <div class="answer-summary">
 
 
-                        <div class="answer-summary-box my-answer">
+                        <div
+                            class="
+                                answer-summary-box
+                                my-answer
+                            "
+                        >
 
                             <span>
                                 내 답
                             </span>
 
+
                             <strong>
 
-                                <?php if ($my_answer === 0): ?>
+                                <?php if (
+                                    $myAnswer === 0
+                                ): ?>
 
                                     미응답
 
                                 <?php else: ?>
 
-                                    <?= $my_answer ?>번
+                                    <?= $myAnswer ?>번
 
                                 <?php endif; ?>
 
@@ -289,14 +700,20 @@ $count = mysqli_num_rows($result);
                         </div>
 
 
-                        <div class="answer-summary-box correct-answer">
+
+                        <div
+                            class="
+                                answer-summary-box
+                                correct-answer
+                            "
+                        >
 
                             <span>
                                 정답
                             </span>
 
                             <strong>
-                                <?= $correct_answer ?>번
+                                <?= $correctAnswer ?>번
                             </strong>
 
                         </div>
@@ -305,34 +722,65 @@ $count = mysqli_num_rows($result);
                     </div>
 
 
+
+                    <!-- Choices -->
+
                     <div class="choices">
 
 
-                        <?php foreach ($choices as $number => $choice): ?>
+                        <?php foreach (
+                            $choices
+                            as $number => $choice
+                        ): ?>
+
 
                             <?php
 
-                            $choice_classes = ['choice-item'];
+                            $choiceClasses = [
+                                'choice-item'
+                            ];
 
-                            if ($number === $correct_answer) {
-                                $choice_classes[] = 'is-correct';
-                            }
 
                             if (
-                                $number === $my_answer
-                                && $my_answer !== $correct_answer
+                                $number
+                                ===
+                                $correctAnswer
                             ) {
-                                $choice_classes[] = 'is-wrong';
+
+                                $choiceClasses[] =
+                                    'is-correct';
+                            }
+
+
+                            if (
+                                $number
+                                ===
+                                $myAnswer
+                                &&
+                                $myAnswer
+                                !==
+                                $correctAnswer
+                            ) {
+
+                                $choiceClasses[] =
+                                    'is-wrong';
                             }
 
                             ?>
 
 
-                            <div class="<?= implode(' ', $choice_classes) ?>">
+                            <div
+                                class="<?= implode(
+                                    ' ',
+                                    $choiceClasses
+                                ) ?>"
+                            >
 
 
                                 <div class="choice-number">
+
                                     <?= $number ?>
+
                                 </div>
 
 
@@ -347,17 +795,34 @@ $count = mysqli_num_rows($result);
                                 </div>
 
 
-                                <?php if ($number === $correct_answer): ?>
+                                <?php if (
+                                    $number
+                                    ===
+                                    $correctAnswer
+                                ): ?>
 
-                                    <span class="choice-status correct">
+                                    <span
+                                        class="
+                                            choice-status
+                                            correct
+                                        "
+                                    >
                                         정답
                                     </span>
 
+
                                 <?php elseif (
-                                    $number === $my_answer
+                                    $number
+                                    ===
+                                    $myAnswer
                                 ): ?>
 
-                                    <span class="choice-status wrong">
+                                    <span
+                                        class="
+                                            choice-status
+                                            wrong
+                                        "
+                                    >
                                         내 선택
                                     </span>
 
@@ -366,21 +831,29 @@ $count = mysqli_num_rows($result);
 
                             </div>
 
+
                         <?php endforeach; ?>
 
 
                     </div>
 
 
+
+                    <!-- Explanation -->
+
                     <div class="explanation">
+
 
                         <div class="explanation-title">
                             💡 문제 해설
                         </div>
 
+
                         <p>
 
-                            <?php if ($explanation !== ''): ?>
+                            <?php if (
+                                $explanation !== ''
+                            ): ?>
 
                                 <?= nl2br(
                                     htmlspecialchars(
@@ -398,77 +871,99 @@ $count = mysqli_num_rows($result);
 
                         </p>
 
+
                     </div>
 
-        <div class="wrong-card-actions">
 
-    <a
-        href="wrong_retry.php?question_id=<?= (int)$row['question_id'] ?>&certificate_id=<?= $certificate_id ?>"
-        class="wrong-retry-button"
-    >
-        다시 풀기
-    </a>
 
-    <form
-        action="wrong_delete.php"
-        method="post"
-        class="wrong-delete-form"
-    >
+                    <!-- Card Actions -->
 
-        <input
-            type="hidden"
-            name="wrong_answer_id"
-            value="<?= (int)$row['wrong_answer_id'] ?>"
-        >
+                    <div class="wrong-card-actions">
 
-        <input
-            type="hidden"
-            name="certificate_id"
-            value="<?= $certificate_id ?>"
-        >
 
-        <button
-            type="submit"
-            class="wrong-delete-button"
-        >
-            오답 삭제
-        </button>
+                        <a
+                            href="wrong_retry.php?question_id=<?= (int)$row['question_id'] ?>&certificate_id=<?= (int)$row['certificate_id'] ?>"
+                            class="wrong-retry-button"
+                        >
+                            ↻ 다시 풀기
+                        </a>
 
-    </form>
 
-</div>            
+                        <form
+                            action="wrong_delete.php"
+                            method="post"
+                            class="wrong-delete-form"
+                        >
 
-        <input
-            type="hidden"
-            name="wrong_answer_id"
-            value="<?= (int)$row['wrong_answer_id'] ?>"
-        >
 
-        <input
-            type="hidden"
-            name="certificate_id"
-            value="<?= $certificate_id ?>"
-        >
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="<?= htmlspecialchars(
+                                    $csrfToken,
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>"
+                            >
 
-        <button
-            type="submit"
-            class="wrong-delete-button"
-        >
-            오답 삭제
-        </button>
 
-    </form>
+                            <input
+                                type="hidden"
+                                name="wrong_answer_id"
+                                value="<?= (int)$row['wrong_answer_id'] ?>"
+                            >
 
-</div>                
-                    <?php if (!empty($row['wrong_created_at'])): ?>
+
+                            <input
+                                type="hidden"
+                                name="certificate_id"
+                                value="<?= (int)$row['certificate_id'] ?>"
+                            >
+
+
+                            <input
+                                type="hidden"
+                                name="return_certificate_id"
+                                value="<?= $certificateId ?>"
+                            >
+
+
+                            <button
+                                type="submit"
+                                class="wrong-delete-button"
+                            >
+                                🗑 삭제
+                            </button>
+
+
+                        </form>
+
+
+                    </div>
+
+
+
+                    <!-- Date -->
+
+                    <?php if (
+                        !empty(
+                            $row[
+                                'wrong_created_at'
+                            ]
+                        )
+                    ): ?>
 
                         <div class="wrong-date">
 
-                            오답 저장일:
+                            저장일
 
                             <?= date(
                                 'Y.m.d H:i',
-                                strtotime($row['wrong_created_at'])
+                                strtotime(
+                                    $row[
+                                        'wrong_created_at'
+                                    ]
+                                )
                             ) ?>
 
                         </div>
@@ -480,8 +975,11 @@ $count = mysqli_num_rows($result);
 
 
             <?php
-                $question_number++;
+
+                $questionNumber++;
+
             endwhile;
+
             ?>
 
 
@@ -494,36 +992,64 @@ $count = mysqli_num_rows($result);
 </main>
 
 
-<?php include "includes/footer.php"; ?>
+<?php
+include "includes/footer.php";
+?>
+
+
+<script src="js/main.js"></script>
+
 
 <script>
 
-const deleteForms =
-    document.querySelectorAll('.wrong-delete-form');
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
 
-deleteForms.forEach(function (form) {
+        const deleteForms =
+            document.querySelectorAll(
+                ".wrong-delete-form"
+            );
 
-    form.addEventListener('submit', function (event) {
 
-        const confirmed = confirm(
-            '이 문제를 오답노트에서 삭제하시겠습니까?'
+        deleteForms.forEach(
+            function (form) {
+
+                form.addEventListener(
+                    "submit",
+                    function (event) {
+
+                        const confirmed =
+                            confirm(
+                                "이 문제를 오답노트에서 삭제하시겠습니까?"
+                            );
+
+
+                        if (!confirmed) {
+
+                            event.preventDefault();
+                        }
+
+                    }
+                );
+
+            }
         );
 
-        if (!confirmed) {
-            event.preventDefault();
-        }
-
-    });
-
-});
+    }
+);
 
 </script>
+
+
 </body>
 
 </html>
 
 <?php
 
-mysqli_stmt_close($stmt);
+mysqli_stmt_close(
+    $stmt
+);
 
 ?>
