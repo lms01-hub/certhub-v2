@@ -160,8 +160,11 @@ if (
 ========================================= */
 
 $limit =
-    30*60;
-
+    isset(
+        $_SESSION['exam_time_limit']
+    )
+        ? (int)$_SESSION['exam_time_limit']
+        : 30 * 60;
 
 $elapsed =
     time()
@@ -452,6 +455,7 @@ $sql = "
     SELECT
         q.id,
         q.question,
+        q.question_image,
         q.choice1,
         q.choice2,
         q.choice3,
@@ -528,7 +532,74 @@ $question =
 mysqli_stmt_close(
     $stmt
 );
+$questionImages = [];
 
+if ($question) {
+
+    $imageSql = "
+        SELECT
+            image_path
+        FROM question_images
+        WHERE question_id = ?
+        ORDER BY sort_order ASC
+    ";
+
+    $imageStmt =
+        mysqli_prepare(
+            $conn,
+            $imageSql
+        );
+
+    if (!$imageStmt) {
+
+        exit(
+            "문제 이미지를 불러오는 중 오류가 발생했습니다."
+        );
+    }
+
+    mysqli_stmt_bind_param(
+        $imageStmt,
+        "i",
+        $questionId
+    );
+
+    if (
+        !mysqli_stmt_execute(
+            $imageStmt
+        )
+    ) {
+
+        mysqli_stmt_close(
+            $imageStmt
+        );
+
+        exit(
+            "문제 이미지를 불러오는 중 오류가 발생했습니다."
+        );
+    }
+
+    $imageResult =
+        mysqli_stmt_get_result(
+            $imageStmt
+        );
+
+    while (
+        $imageRow =
+            mysqli_fetch_assoc(
+                $imageResult
+            )
+    ) {
+
+        $questionImages[] =
+            $imageRow[
+                'image_path'
+            ];
+    }
+
+    mysqli_stmt_close(
+        $imageStmt
+    );
+}
 
 /* =========================================
    문제가 없는 경우
@@ -850,20 +921,82 @@ include "includes/header.php";
                 </span>
 
 
-                <h2>
+                <?php
+$isPastExam =
+    isset($_SESSION['exam_mode'])
+    &&
+    $_SESSION['exam_mode'] === 'past';
+?>
 
-                    <?= nl2br(
-                        htmlspecialchars(
-                            $question[
-                                'question'
-                            ],
-                            ENT_QUOTES,
-                            'UTF-8'
-                        )
-                    ) ?>
 
-                </h2>
+<?php if (!$isPastExam): ?>
 
+    <h2>
+
+        <?= nl2br(
+            htmlspecialchars(
+                $question['question'],
+                ENT_QUOTES,
+                'UTF-8'
+            )
+        ) ?>
+
+    </h2>
+
+<?php else: ?>
+
+    <h2 class="past-exam-title">
+
+        <?= (int)$_SESSION['exam_source_year'] ?>년
+
+        <?= (int)$_SESSION['exam_source_round'] ?>회
+
+        기출문제 ·
+
+        <?= $current + 1 ?>번
+
+    </h2>
+
+<?php endif; ?>
+                <?php if (!empty($questionImages)): ?>
+
+    <div class="question-image-wrap">
+
+        <?php foreach ($questionImages as $imagePath): ?>
+
+            <img
+                src="<?= htmlspecialchars(
+                    $imagePath,
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>"
+                alt="문제 참고 이미지"
+                class="question-image"
+                loading="lazy"
+            >
+
+        <?php endforeach; ?>
+
+    </div>
+
+<?php elseif (!empty($question['question_image'])): ?>
+
+    <div class="question-image-wrap">
+
+        <img
+            src="<?= htmlspecialchars(
+                $question['question_image'],
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>"
+            alt="문제 참고 이미지"
+            class="question-image"
+            loading="lazy"
+        >
+
+    </div>
+
+<?php endif; ?>
 
             </div>
 

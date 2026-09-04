@@ -71,24 +71,127 @@ unset($_SESSION['exam_answers']);
 unset($_SESSION['exam_start']);
 unset($_SESSION['exam_end']);
 unset($_SESSION['exam_result']);
-
+unset($_SESSION['exam_mode']);
+unset($_SESSION['exam_source_year']);
+unset($_SESSION['exam_source_round']);
+unset($_SESSION['exam_time_limit']);
 
 // 선택한 자격증의 문제를 무작위로 조회
-$question_sql = "
-    SELECT id
-    FROM questions
-    WHERE certificate_id = ?
-    ORDER BY RAND()
-    LIMIT 20
-";
+/* =========================================
+   시험 모드
+========================================= */
 
-$question_stmt = mysqli_prepare($conn, $question_sql);
+$exam_mode =
+    $_POST['exam_mode']
+    ?? 'normal';
 
-mysqli_stmt_bind_param(
-    $question_stmt,
-    "i",
-    $certificate_id
-);
+
+if (
+    !in_array(
+        $exam_mode,
+        ['normal', 'past'],
+        true
+    )
+) {
+    $exam_mode = 'normal';
+}
+
+
+$source_year = null;
+$source_round = null;
+
+
+/* =========================================
+   문제 조회
+========================================= */
+
+if ($exam_mode === 'past') {
+
+    $source_year =
+        filter_input(
+            INPUT_POST,
+            'source_year',
+            FILTER_VALIDATE_INT
+        );
+
+    $source_round =
+        filter_input(
+            INPUT_POST,
+            'source_round',
+            FILTER_VALIDATE_INT
+        );
+
+
+    if (
+        !$source_year
+        ||
+        !$source_round
+    ) {
+        die("기출시험 연도/회차 정보가 올바르지 않습니다.");
+    }
+
+
+    /*
+     * 기출 CBT
+     * - 해당 회차 전체 문제
+     * - 문제번호 순서대로
+     */
+    $question_sql = "
+        SELECT id, source_number
+        FROM questions
+        WHERE certificate_id = ?
+        AND source_type = 'pdf'
+        AND source_year = ?
+        AND source_round = ?
+        ORDER BY source_number ASC
+    ";
+
+
+    $question_stmt =
+        mysqli_prepare(
+            $conn,
+            $question_sql
+        );
+
+
+    mysqli_stmt_bind_param(
+        $question_stmt,
+        "iii",
+        $certificate_id,
+        $source_year,
+        $source_round
+    );
+
+
+} else {
+
+    /*
+     * 일반 CBT
+     * - 기존 방식 유지
+     * - 랜덤 20문제
+     */
+    $question_sql = "
+        SELECT id
+        FROM questions
+        WHERE certificate_id = ?
+        ORDER BY RAND()
+        LIMIT 20
+    ";
+
+
+    $question_stmt =
+        mysqli_prepare(
+            $conn,
+            $question_sql
+        );
+
+
+    mysqli_stmt_bind_param(
+        $question_stmt,
+        "i",
+        $certificate_id
+    );
+}
 
 mysqli_stmt_execute($question_stmt);
 
@@ -96,10 +199,26 @@ $question_result = mysqli_stmt_get_result($question_stmt);
 
 
 $exam_ids = [];
+$source_numbers = [];
 
 
 while ($row = mysqli_fetch_assoc($question_result)) {
     $exam_ids[] = (int)$row['id'];
+
+    if ($exam_mode === 'past') {
+        $source_numbers[] = (int)$row['source_number'];
+    }
+}
+
+
+if (
+    $exam_mode === 'past'
+    && (
+        count($exam_ids) !== 60
+        || $source_numbers !== range(1, 60)
+    )
+) {
+    die("완전한 60문제 기출 데이터가 아닙니다.");
 }
 
 
@@ -123,7 +242,26 @@ $_SESSION['certificate_name'] = $certificate['name'];
 
 $_SESSION['exam_total'] = count($exam_ids);
 $_SESSION['exam_start'] = time();
+$_SESSION['exam_mode'] =
+    $exam_mode;
 
+
+$_SESSION['exam_source_year'] =
+    $source_year;
+
+
+$_SESSION['exam_source_round'] =
+    $source_round;
+
+
+/*
+ * 일반 CBT: 30분
+ * 기출 CBT: 60분
+ */
+$_SESSION['exam_time_limit'] =
+    $exam_mode === 'past'
+        ? 60 * 60
+        : 30 * 60;
 
 // 시험 문제 페이지로 이동
 header("Location: exam_play.php");

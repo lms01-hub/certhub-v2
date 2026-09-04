@@ -180,7 +180,27 @@ CREATE TABLE `exams` (
   KEY `certificate_id` (`certificate_id`),
   CONSTRAINT `exams_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `exams_ibfk_2` FOREIGN KEY (`certificate_id`) REFERENCES `certificates` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=74 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=83 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `question_images`
+--
+
+DROP TABLE IF EXISTS `question_images`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `question_images` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `question_id` int NOT NULL,
+  `image_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sort_order` tinyint unsigned NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_question_image_order` (`question_id`,`sort_order`),
+  KEY `idx_question_images_question_id` (`question_id`),
+  CONSTRAINT `fk_question_images_question` FOREIGN KEY (`question_id`) REFERENCES `questions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=129 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -195,20 +215,26 @@ CREATE TABLE `questions` (
   `department_id` int NOT NULL,
   `certificate_id` int NOT NULL,
   `question` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `question_image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `question_image2` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `choice1` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `choice2` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `choice3` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `choice4` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `answer` tinyint NOT NULL,
   `explanation` text COLLATE utf8mb4_unicode_ci,
+  `source_type` enum('manual','pdf') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'manual',
+  `source_year` smallint DEFAULT NULL,
+  `source_round` tinyint DEFAULT NULL,
+  `source_number` smallint DEFAULT NULL,
   `difficulty` enum('easy','normal','hard') COLLATE utf8mb4_unicode_ci DEFAULT 'normal',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_question_source` (`certificate_id`,`source_type`,`source_year`,`source_round`,`source_number`),
   KEY `department_id` (`department_id`),
-  KEY `certificate_id` (`certificate_id`),
   CONSTRAINT `questions_ibfk_1` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`),
   CONSTRAINT `questions_ibfk_2` FOREIGN KEY (`certificate_id`) REFERENCES `certificates` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=137 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -277,7 +303,7 @@ CREATE TABLE `wrong_answers` (
   CONSTRAINT `wrong_answers_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `wrong_answers_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `questions` (`id`) ON DELETE CASCADE,
   CONSTRAINT `wrong_answers_ibfk_3` FOREIGN KEY (`certificate_id`) REFERENCES `certificates` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=93 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=486 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -313,4 +339,4 @@ CREATE TABLE `wrong_notes` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-08-21 20:26:48
+-- Dump completed on 2026-09-02 20:47:34

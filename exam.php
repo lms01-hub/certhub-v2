@@ -81,6 +81,39 @@ if ($result) {
 }
 
 
+// 등록된 PDF 기출 회차
+$pastExamRounds = [];
+
+$pastExamResult = mysqli_query(
+    $conn,
+    "
+    SELECT DISTINCT
+        certificate_id,
+        source_year,
+        source_round
+    FROM questions
+    WHERE source_type = 'pdf'
+    ORDER BY
+        certificate_id ASC,
+        source_year DESC,
+        source_round DESC
+    "
+);
+
+if ($pastExamResult) {
+
+    while ($pastExamRow = mysqli_fetch_assoc($pastExamResult)) {
+
+        $pastExamRounds[
+            (int)$pastExamRow['certificate_id']
+        ][] = [
+            'source_year' => (int)$pastExamRow['source_year'],
+            'source_round' => (int)$pastExamRow['source_round']
+        ];
+    }
+}
+
+
 /*
  * =========================================
  * 선택 학과
@@ -392,7 +425,7 @@ if (
 
 
                             <span class="exam-badge">
-                                📝 20문제
+                                📝 일반 CBT 20문제
                             </span>
 
 
@@ -403,6 +436,7 @@ if (
                         </div>
 
 
+                        <!-- 일반 CBT -->
                         <form
                             action="exam_start.php"
                             method="post"
@@ -414,14 +448,69 @@ if (
                                 value="<?= (int)$cert['id'] ?>"
                             >
 
+                            <input
+                                type="hidden"
+                                name="exam_mode"
+                                value="normal"
+                            >
+
                             <button
                                 type="submit"
                                 class="exam-start-btn"
                             >
-                                🚀 시험 시작하기
+                                🚀 일반 CBT 시작하기
                             </button>
 
                         </form>
+
+
+	                        <?php foreach (
+	                            $pastExamRounds[(int)$cert['id']] ?? []
+	                            as $pastExamRound
+	                        ): ?>
+
+	                            <form
+	                                action="exam_start.php"
+                                method="post"
+                                style="margin-top: 10px;"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="certificate_id"
+                                    value="<?= (int)$cert['id'] ?>"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="exam_mode"
+                                    value="past"
+                                >
+
+	                                <input
+	                                    type="hidden"
+	                                    name="source_year"
+	                                    value="<?= (int)$pastExamRound['source_year'] ?>"
+	                                >
+
+	                                <input
+	                                    type="hidden"
+	                                    name="source_round"
+	                                    value="<?= (int)$pastExamRound['source_round'] ?>"
+	                                >
+
+                                <button
+                                    type="submit"
+	                                    class="exam-start-btn"
+	                                >
+	                                    📚 <?= (int)$pastExamRound['source_year'] ?>년
+	                                    <?= (int)$pastExamRound['source_round'] ?>회
+	                                    기출 CBT · 60문제 · 60분
+	                                </button>
+
+                            </form>
+
+	                        <?php endforeach; ?>
 
 
                         <a

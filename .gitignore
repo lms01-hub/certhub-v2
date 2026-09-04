@@ -1,0 +1,13 @@
+# Codex / QA runtime
+.codex-home/
+.npm-cache/
+.nvm/
+.qa-runtime/
+
+# Runtime / uploaded files
+storage/
+uploads/
+
+# OS / editor
+.DS_Store
+Thumbs.db

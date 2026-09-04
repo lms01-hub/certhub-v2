@@ -208,7 +208,9 @@ $difficulty_names = [
         <a href="question_add.php">
             문제 추가
         </a>
-
+        <a href="question_import.php">
+    PDF 문제 자동등록
+</a>
     </nav>
 
 
@@ -665,7 +667,29 @@ $difficulty_names = [
                 </div>
 
             </a>
+             <a
+    href="question_import.php"
+    class="quick-action-card"
+>
 
+    <span>
+        📄
+    </span>
+
+    <div>
+
+        <strong>
+            PDF 문제 자동등록
+        </strong>
+
+        <p>
+            기출문제 PDF를 분석하여
+            문제·정답·이미지를 자동 등록합니다.
+        </p>
+
+    </div>
+
+</a>       
 
             <a
                 href="questions.php"

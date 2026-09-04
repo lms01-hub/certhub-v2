@@ -357,3 +357,34 @@ body{
     font-weight: 700;
     text-decoration: none;
 }
+
+.question-image-wrap {
+    width: 100%;
+    margin-top: 22px;
+    text-align: center;
+}
+
+.question-image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+@media (max-width: 768px) {
+    .question-image-wrap {
+        margin-top: 16px;
+    }
+
+    .question-image {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+.question-image + .question-image {
+    margin-top: 16px;
+}

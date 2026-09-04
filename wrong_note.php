@@ -172,13 +172,24 @@ $sql = "
         c.name AS certificate_name,
 
         q.id AS question_id,
-        q.question,
-        q.choice1,
-        q.choice2,
-        q.choice3,
-        q.choice4,
-        q.answer,
-        q.explanation
+q.question,
+q.question_image,
+q.choice1,
+q.choice2,
+q.choice3,
+q.choice4,
+q.answer,
+q.explanation,
+
+q.source_type,
+q.source_year,
+q.source_round,
+q.source_number,
+
+        q.source_type,
+        q.source_year,
+        q.source_round,
+        q.source_number
 
     FROM wrong_answers wa
 
@@ -263,6 +274,67 @@ $count =
     mysqli_num_rows(
         $result
     );
+
+
+/* =========================================
+   오답 문제 다중 이미지
+========================================= */
+
+$questionImagesByQuestionId = [];
+
+$imageSql = "
+    SELECT
+        qi.question_id,
+        qi.image_path
+    FROM question_images qi
+    INNER JOIN wrong_answers wa
+        ON wa.question_id = qi.question_id
+    WHERE wa.user_id = ?
+";
+
+if ($certificateId > 0) {
+    $imageSql .= "
+        AND wa.certificate_id = ?
+    ";
+}
+
+$imageSql .= "
+    ORDER BY
+        qi.question_id ASC,
+        qi.sort_order ASC
+";
+
+$imageStmt = mysqli_prepare($conn, $imageSql);
+
+if ($imageStmt) {
+
+    if ($certificateId > 0) {
+        mysqli_stmt_bind_param(
+            $imageStmt,
+            "ii",
+            $userId,
+            $certificateId
+        );
+    } else {
+        mysqli_stmt_bind_param(
+            $imageStmt,
+            "i",
+            $userId
+        );
+    }
+
+    if (mysqli_stmt_execute($imageStmt)) {
+        $imageResult = mysqli_stmt_get_result($imageStmt);
+
+        while ($imageRow = mysqli_fetch_assoc($imageResult)) {
+            $questionImagesByQuestionId[
+                (int)$imageRow['question_id']
+            ][] = $imageRow['image_path'];
+        }
+    }
+
+    mysqli_stmt_close($imageStmt);
+}
 
 ?>
 
@@ -604,7 +676,42 @@ include "includes/header.php";
                             ?? ''
                         )
                     );
+$isPdfQuestion =
+    isset($row['source_type'])
+    &&
+    $row['source_type'] === 'pdf';
 
+
+if (
+    $isPdfQuestion
+    &&
+    !empty($row['source_number'])
+) {
+
+    /*
+     * PDF 기출문제는 DB id가 아니라
+     * 실제 기출 문제번호를 표시
+     */
+    $questionNumber =
+        (int)$row['source_number'];
+}
+
+
+if ($isPdfQuestion) {
+
+    $displayQuestionTitle =
+        sprintf(
+            '%d년 %d회 %s 기출문제',
+            (int)$row['source_year'],
+            (int)$row['source_round'],
+            $row['certificate_name']
+        );
+
+} else {
+
+    $displayQuestionTitle =
+        $row['question'];
+}
             ?>
 
 
@@ -652,15 +759,61 @@ include "includes/header.php";
 
                     <h2 class="question-title">
 
-                        <?= nl2br(
-                            htmlspecialchars(
-                                $row['question'],
-                                ENT_QUOTES,
-                                'UTF-8'
-                            )
-                        ) ?>
+    <?= nl2br(
+        htmlspecialchars(
+            $displayQuestionTitle,
+            ENT_QUOTES,
+            'UTF-8'
+        )
+    ) ?>
 
-                    </h2>
+</h2>
+
+
+                    <?php
+                    $questionImages =
+                        $questionImagesByQuestionId[
+                            (int)$row['question_id']
+                        ] ?? [];
+                    ?>
+
+                    <?php if (!empty($questionImages)): ?>
+
+                        <div class="question-image-wrap">
+
+                            <?php foreach ($questionImages as $imagePath): ?>
+
+                                <img
+                                    src="<?= htmlspecialchars(
+                                        $imagePath,
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>"
+                                    alt="문제 참고 이미지"
+                                    class="question-image"
+                                    loading="lazy"
+                                >
+
+                            <?php endforeach; ?>
+
+                        </div>
+
+                    <?php elseif (!empty($row['question_image'])): ?>
+
+                        <div class="question-image-wrap">
+                            <img
+                                src="<?= htmlspecialchars(
+                                    $row['question_image'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>"
+                                alt="문제 참고 이미지"
+                                class="question-image"
+                                loading="lazy"
+                            >
+                        </div>
+
+                    <?php endif; ?>
 
 
 
